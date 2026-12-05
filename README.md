@@ -1,11 +1,11 @@
 
-# FitCore – Gym Booking Management System
+# FitCore - Gym Booking Management System
 
 ## 1. Project Overview
 
 FitCore is a web-based gym booking and management system designed to support the daily operations of a fitness centre.
 
-The application provides a centralised platform for administrators to manage gym members, trainers, fitness classes and reservations. Trainers can access their assigned classes, view registered participants and manage attendance.
+The application provides a centralised platform for administrators to manage gym members, trainers, fitness classes and reservations. Trainers can access their assigned classes, view registered participants for selected session dates and manage attendance.
 
 FitCore is designed as an internal staff management system rather than a public customer booking platform.
 
@@ -30,9 +30,11 @@ FitCore is designed as an internal staff management system rather than a public 
 - Trainer login account creation.
 - Gym class creation and management.
 - Trainer assignment to gym classes.
-- Member reservation management.
-- Duplicate reservation prevention.
-- Class capacity validation.
+- Member reservation management for specific session dates.
+- Separate booking creation timestamps and scheduled session dates.
+- Duplicate reservation prevention for the same member, class and session date.
+- Session-specific capacity validation and available-space calculations.
+- Reservation cancellation.
 - Protection against deletion of records with related dependencies.
 
 ### Trainer Portal
@@ -40,7 +42,10 @@ FitCore is designed as an internal staff management system rather than a public 
 - Secure trainer authentication.
 - Personal trainer dashboard.
 - View assigned gym classes.
-- View registered class participants.
+- Select a session date and view its registered participants.
+- View session capacity, reservation totals and available spaces.
+- View present, absent and pending attendance totals.
+- View upcoming reservations with attendance controls locked.
 - Record and update participant attendance.
 - Attendance date validation.
 - Restricted access to assigned classes.
@@ -109,12 +114,14 @@ Spring Security manages authentication, authorisation, password verification and
 
 ### Request Flow
 
+```text
 Browser
 -> Spring Security
 -> Controller
 -> Service (where applicable)
 -> Repository
 -> PostgreSQL Database
+```
 
 The processed data is returned to the user through Thymeleaf views.
 
@@ -129,7 +136,7 @@ The application uses PostgreSQL to store persistent relational data.
 | Member | Stores registered gym member information |
 | Trainer | Stores trainer information and specialisation |
 | GymClass | Stores fitness class schedules and capacity |
-| Booking | Represents a member's class reservation |
+| Booking | Represents a member's reservation for a specific class session |
 | Attendance | Stores participant attendance records |
 | UserAccount | Stores staff authentication and role information |
 
@@ -138,9 +145,24 @@ The application uses PostgreSQL to store persistent relational data.
 - A trainer can be assigned to multiple gym classes.
 - A member can have multiple bookings.
 - A gym class can have multiple bookings.
-- Each booking associates a member with a gym class.
-- A booking can have attendance records for individual sessions.
+- Each booking associates a member with a gym class and a specific session date.
+- Attendance is associated with a booking and its reserved session date. Existing attendance is updated rather than duplicated.
 - A trainer can have one associated staff login account.
+
+### Session-Based Reservation Design
+
+The `GymClass` entity defines the recurring weekly class schedule, including its weekday, start time, duration and capacity.
+
+The `Booking` entity distinguishes two dates:
+
+| Field | Purpose |
+|-------|---------|
+| `bookingDate` | Date and time when the reservation was created |
+| `sessionDate` | Calendar date of the reserved class session |
+
+Reservations and available spaces are calculated for each class and session date.
+
+A member can reserve the same recurring class on different dates without creating a duplicate reservation for a single session.
 
 ## 7. Business Rules and Validation
 
@@ -149,14 +171,23 @@ FitCore implements business rules to maintain data integrity and prevent invalid
 - Required fields must be completed.
 - Member and trainer email addresses are validated.
 - Duplicate member and trainer email addresses are restricted.
-- Duplicate class reservations are prevented.
-- Class reservations must respect available capacity.
+- Reservations require a valid session date matching the scheduled class weekday.
+- New reservations cannot be made for past session dates.
+- Duplicate reservations for the same member, class and session date are prevented.
+- The same member may reserve the same class on different session dates.
+- Reservations must respect the capacity of the selected session.
+- Cancelling a reservation releases its space for that session.
 - Records with relevant dependencies cannot be deleted without resolving those dependencies.
 - Trainer usernames must be unique.
 - Trainer account passwords must contain at least 12 characters and must not exceed 72 UTF-8 bytes.
 - Password confirmation must match.
 - Trainers can only manage attendance for authorised classes.
+- Attendance must correspond to the exact reserved session date.
+- Reservations without an assigned session date cannot be used to record attendance.
+- Attendance status must be Present or Absent when recorded.
 - Attendance cannot be recorded for future sessions.
+- The interface locks attendance actions for upcoming sessions.
+- Attendance date validation uses the Europe/Dublin time zone.
 - Attendance cannot be recorded before the booking date.
 - Attendance dates must correspond to the scheduled class day.
 
@@ -281,7 +312,7 @@ The application separates administrative and trainer functionality.
 
 Administrators can manage members, trainers, classes and reservations.
 
-Trainers can access trainer-specific resources and manage attendance for their assigned classes.
+Trainers can access trainer-specific resources and manage attendance for their assigned classes. Server-side ownership checks prevent trainers from managing another trainer's class, including through direct requests.
 
 Undefined routes are denied by default by the security configuration.
 
@@ -329,15 +360,18 @@ Automated tests were implemented using JUnit and Mockito.
 |------------|------:|
 | FitcoreApplicationTests | 1 |
 | MemberValidationTest | 6 |
-| AttendanceServiceTest | 6 |
-| Total | 13 |
+| AttendanceServiceTest | 8 |
+| Total | 15 |
 
 ### Test Coverage Areas
 
 - Spring application context loading.
 - Member input validation.
 - Valid attendance recording.
-- Attendance date restrictions.
+- Future attendance date restrictions.
+- Class schedule validation.
+- Attendance before reservation date prevention.
+- Reserved session date validation.
 - Trainer authorisation.
 - Updating existing attendance records.
 
@@ -345,13 +379,15 @@ Automated tests were implemented using JUnit and Mockito.
 
 | Result | Count |
 |--------|------:|
-| Tests executed | 13 |
-| Passed | 13 |
+| Tests executed | 15 |
+| Passed | 15 |
 | Failures | 0 |
 | Errors | 0 |
 | Skipped | 0 |
 
 Build result: BUILD SUCCESS
+
+Latest successful automated test run: 5 December 2026.
 
 ### Running the Tests
 
@@ -438,7 +474,7 @@ The production profile uses schema validation by default. The required database 
 
 ### Deployment Verification
 
-The executable JAR was successfully built and tested locally using the production profile.
+An earlier executable JAR was successfully built and tested locally using the production profile.
 
 The following operations were verified:
 
@@ -451,37 +487,43 @@ The following operations were verified:
 
 The local credential configuration file was confirmed to be excluded from the packaged JAR.
 
+Following the session-based reservation update, the executable JAR was rebuilt successfully on 5 December 2026.
+
+Local startup, login, reservation retrieval and attendance display were verified.
+
+The latest build has not been independently reverified under the production profile.
+
 A public HTTPS deployment has not been completed or verified.
 
 ## 15. Project Structure
 
 ```text
 fitcore/
-├── .mvn/
-├── src/
-│   ├── main/
-│   │   ├── java/com/fitcore/
-│   │   │   ├── attendance/
-│   │   │   ├── booking/
-│   │   │   ├── exception/
-│   │   │   ├── gymclass/
-│   │   │   ├── member/
-│   │   │   ├── trainer/
-│   │   │   ├── user/
-│   │   │   ├── FitcoreApplication.java
-│   │   │   └── SecurityConfig.java
-│   │   └── resources/
-│   │       ├── static/
-│   │       ├── templates/
-│   │       ├── application.properties
-│   │       └── application-prod.properties
-│   └── test/
-│       └── java/com/fitcore/
-├── .gitignore
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-└── README.md
+|-- .mvn/
+|-- src/
+|   |-- main/
+|   |   |-- java/com/fitcore/
+|   |   |   |-- attendance/
+|   |   |   |-- booking/
+|   |   |   |-- exception/
+|   |   |   |-- gymclass/
+|   |   |   |-- member/
+|   |   |   |-- trainer/
+|   |   |   |-- user/
+|   |   |   |-- FitcoreApplication.java
+|   |   |   `-- SecurityConfig.java
+|   |   `-- resources/
+|   |       |-- static/
+|   |       |-- templates/
+|   |       |-- application.properties
+|   |       `-- application-prod.properties
+|   `-- test/
+|       `-- java/com/fitcore/
+|-- .gitignore
+|-- mvnw
+|-- mvnw.cmd
+|-- pom.xml
+`-- README.md
 ```
 
 The external `application-local.properties` file and generated `target` directory are excluded from version control.
@@ -491,6 +533,8 @@ The external `application-local.properties` file and generated `target` director
 Git and GitHub are used to maintain the application source code and track development changes.
 
 The repository records the initial implementation, production configuration and subsequent documentation and improvements.
+
+The session-based reservation and attendance update was committed as `c93510c` and pushed to the remote `main` branch on 5 December 2026.
 
 Sensitive local configuration files and generated build artifacts are excluded using `.gitignore`.
 
@@ -506,6 +550,9 @@ https://github.com/thetthentnyi-spec/fitcore
 - Automated email and SMS notifications are not implemented.
 - Public HTTPS deployment has not been verified.
 - Automated database schema migrations are not currently documented.
+- Existing reservations created before session dates were introduced require appropriate session-date assignment.
+- Class sessions follow recurring weekly schedules rather than a separate session entity.
+- Concurrent reservation requests have not been independently stress-tested.
 - Automated tests cover selected functionality rather than every possible application scenario.
 
 ## 18. Future Enhancements
@@ -536,6 +583,6 @@ Potential future improvements include:
 
 FitCore demonstrates the development of a database-driven web application using Java, Spring Boot, Thymeleaf and PostgreSQL.
 
-The system combines relational database management, server-side validation, role-based security, business logic, automated testing and deployment configuration to support the operational requirements of a fitness centre.
+The system combines relational database management, session-based reservations, session-specific attendance, server-side validation, role-based security, business logic, automated testing and deployment configuration to support the operational requirements of a fitness centre.
 
 The project demonstrates the practical application of modern web development principles within a structured and maintainable software solution.
