@@ -25,30 +25,36 @@
     <div class="card form-card">
 
         <h1 class="page-title">New Booking</h1>
-        <p>Select a member and gym class to create a booking.</p>
 
+        <p>Select a member, gym class and session date
+            to create a booking.</p>
 
-        <!-- Duplicate Booking Error Message -->
+        <!-- SERVER VALIDATION ERROR MESSAGE -->
         <div th:if="${errorMessage}"
              style="background-color: #ffe6e6;
-            color: #b42318;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 500;">
+                    color: #b42318;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin-bottom: 20px;
+                    font-weight: 500;">
 
             <span th:text="${errorMessage}"></span>
 
         </div>
 
-        <form th:action="@{/bookings/save}" method="post">
+        <form th:action="@{/bookings/save}"
+              method="post"
+              id="bookingForm">
 
+            <!-- MEMBER SELECTION -->
             <div class="form-group">
                 <label for="memberId">Select Member</label>
 
-                <select id="memberId" name="memberId" required>
-                    <option value="">Select a member</option>
+                <select id="memberId"
+                        name="memberId"
+                        required>
 
+                    <option value="">Select a member</option>
 
                     <option th:each="member : ${members}"
                             th:value="${member.id}"
@@ -58,20 +64,76 @@
                 </select>
             </div>
 
+            <!-- GYM CLASS SELECTION -->
             <div class="form-group">
                 <label for="gymClassId">Select Gym Class</label>
 
-                <select id="gymClassId" name="gymClassId" required>
+                <select id="gymClassId"
+                        name="gymClassId"
+                        required>
+
                     <option value="">Select a gym class</option>
 
                     <option th:each="gymClass : ${classes}"
                             th:value="${gymClass.id}"
-                            th:text="${gymClass.className}">
+                            th:text="${gymClass.className + ' - ' + gymClass.dayOfWeek}"
+                            th:attr="data-day=${gymClass.dayOfWeek},
+                                     data-time=${gymClass.startTime}">
                     </option>
+
                 </select>
             </div>
 
+            <!-- SESSION DATE SELECTION -->
+            <div class="form-group">
+
+                <label for="sessionDate">Session Date</label>
+
+                <input type="date"
+                       id="sessionDate"
+                       name="sessionDate"
+                       th:min="${today}"
+                       required>
+
+                <small style="display: block;
+                              color: #64748b;
+                              margin-top: 8px;">
+                    Select the date the member will attend the class.
+                </small>
+
+            </div>
+
+            <!-- CLASS SCHEDULE INFORMATION -->
+            <div id="scheduleInfo"
+                 style="display: none;
+                        background-color: #eef2ff;
+                        color: #4338ca;
+                        padding: 15px;
+                        border-radius: 8px;
+                        margin-bottom: 20px;">
+
+                <strong>Class Schedule</strong>
+
+                <p id="scheduleText"
+                   style="margin: 8px 0 0;">
+                </p>
+
+            </div>
+
+            <!-- CLIENT-SIDE DATE VALIDATION -->
+            <div id="dateError"
+                 role="alert"
+                 style="display: none;
+                        background-color: #ffe6e6;
+                        color: #b42318;
+                        padding: 15px;
+                        border-radius: 8px;
+                        margin-bottom: 20px;">
+            </div>
+
+            <!-- FORM ACTIONS -->
             <div class="form-actions">
+
                 <button type="submit" class="btn">
                     Save Booking
                 </button>
@@ -80,6 +142,7 @@
                    class="btn btn-secondary">
                     Cancel
                 </a>
+
             </div>
 
         </form>
@@ -87,6 +150,82 @@
     </div>
 
 </main>
+
+<script>
+
+    const classSelect = document.getElementById("gymClassId");
+    const sessionDate = document.getElementById("sessionDate");
+    const scheduleInfo = document.getElementById("scheduleInfo");
+    const scheduleText = document.getElementById("scheduleText");
+    const dateError = document.getElementById("dateError");
+
+    const weekdays = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
+
+    function validateSessionDate() {
+
+        const selectedClass =
+            classSelect.options[classSelect.selectedIndex];
+
+        sessionDate.setCustomValidity("");
+        dateError.style.display = "none";
+
+        if (!selectedClass.value) {
+
+            scheduleInfo.style.display = "none";
+            return;
+
+        }
+
+        const scheduledDay = selectedClass.dataset.day;
+        const scheduledTime = selectedClass.dataset.time;
+
+        scheduleInfo.style.display = "block";
+
+        scheduleText.textContent =
+            "Every " + scheduledDay + " at " + scheduledTime;
+
+        if (!sessionDate.value) {
+            return;
+        }
+
+        const selectedDate =
+            new Date(sessionDate.value + "T12:00:00");
+
+        const selectedDay =
+            weekdays[selectedDate.getDay()];
+
+        if (selectedDay.toLowerCase() !==
+            scheduledDay.toLowerCase()) {
+
+            const message =
+                "This class only takes place on " +
+                scheduledDay +
+                ". Please select a matching date.";
+
+            dateError.textContent = message;
+            dateError.style.display = "block";
+
+            sessionDate.setCustomValidity(message);
+
+        }
+
+    }
+
+    classSelect.addEventListener("change", validateSessionDate);
+
+    sessionDate.addEventListener("change", validateSessionDate);
+
+    validateSessionDate();
+
+</script>
 
 </body>
 </html>

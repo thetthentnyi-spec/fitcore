@@ -25,39 +25,106 @@
 
     <h1 class="page-title">Booking Management</h1>
 
+    <!-- SUCCESS MESSAGE -->
+    <div th:if="${successMessage}"
+         role="status"
+         style="background-color: #dcfce7;
+                color: #166534;
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-weight: 500;">
+
+        <span th:text="${successMessage}"></span>
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div th:if="${errorMessage}"
+         role="alert"
+         style="background-color: #ffe6e6;
+                color: #b42318;
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-weight: 500;">
+
+        <span th:text="${errorMessage}"></span>
+
+    </div>
+
     <div class="card">
+
         <h2>Gym Bookings</h2>
-        <p>Manage member reservations and gym classes.</p>
+
+        <p>Manage member reservations for scheduled gym sessions.</p>
 
         <a class="btn" th:href="@{/bookings/new}">
             + New Booking
         </a>
+
     </div>
 
     <div class="card">
+
         <h2>All Bookings</h2>
 
         <div class="table-container">
+
             <table>
+
                 <thead>
                 <tr>
                     <th>Booking ID</th>
                     <th>Member</th>
                     <th>Gym Class</th>
-                    <th>Booking Date</th>
+                    <th>Session Date</th>
+                    <th>Session Time</th>
+                    <th>Booked On</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
 
                 <tbody>
+
                 <tr th:each="booking : ${bookings}">
 
+                    <!-- BOOKING ID -->
                     <td th:text="${booking.id}"></td>
 
-                    <td th:text="${booking.member.firstName + ' ' + booking.member.lastName}"></td>
+                    <!-- MEMBER NAME -->
+                    <td th:text="${booking.member.firstName + ' ' + booking.member.lastName}">
+                    </td>
 
-                    <td th:text="${booking.gymClass.className}"></td>
+                    <!-- GYM CLASS -->
+                    <td th:text="${booking.gymClass.className}">
+                    </td>
 
+                    <!-- SESSION DATE -->
+                    <td>
+
+                        <span th:if="${booking.sessionDate != null}"
+                              th:text="${#temporals.format(
+                                  booking.sessionDate,
+                                  'EEE, dd MMM yyyy')}">
+                        </span>
+
+                        <span th:if="${booking.sessionDate == null}"
+                              style="color: #b45309;
+                                     font-weight: 500;">
+                            Not assigned
+                        </span>
+
+                    </td>
+
+                    <!-- SESSION TIME -->
+                    <td th:text="${booking.sessionDate != null
+                        and booking.gymClass.startTime != null
+                        ? booking.gymClass.startTime
+                        : 'N/A'}">
+                    </td>
+
+                    <!-- BOOKING CREATION DATE -->
                     <td th:text="${booking.bookingDate != null
                         ? #temporals.format(
                             booking.bookingDate,
@@ -65,30 +132,39 @@
                         : 'N/A'}">
                     </td>
 
-
+                    <!-- CANCEL BOOKING -->
                     <td>
+
                         <form th:action="@{/bookings/delete/{id}(id=${booking.id})}"
                               method="post"
                               onsubmit="return confirm('Are you sure you want to cancel this booking?');">
 
-                            <button type="submit" class="btn btn-delete">
+                            <button type="submit"
+                                    class="btn btn-delete">
                                 Cancel
                             </button>
 
                         </form>
-                    </td>
 
+                    </td>
 
                 </tr>
 
+                <!-- EMPTY TABLE MESSAGE -->
                 <tr th:if="${#lists.isEmpty(bookings)}">
-                    <td colspan="5">
+
+                    <td colspan="7">
                         No bookings registered yet.
                     </td>
+
                 </tr>
+
                 </tbody>
+
             </table>
+
         </div>
+
     </div>
 
 </main>

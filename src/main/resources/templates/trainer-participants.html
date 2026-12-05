@@ -142,50 +142,55 @@
             margin-bottom: 20px;
         }
 
-        /* SESSION VALIDATION WARNING */
+        /* SESSION INFORMATION AND WARNINGS */
 
-        .session-warning {
+        .session-warning,
+        .future-session-info {
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #92400e;
             padding: 18px 20px;
             border-radius: 10px;
             margin-bottom: 20px;
         }
 
-        .session-warning svg {
+        .session-warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .future-session-info {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #4338ca;
+        }
+
+        .session-warning svg,
+        .future-session-info svg {
             width: 24px;
             height: 24px;
             flex-shrink: 0;
         }
 
-        .session-warning strong {
+        .session-warning strong,
+        .future-session-info strong {
             display: block;
             margin-bottom: 6px;
         }
 
-        .session-warning p {
+        .session-warning p,
+        .future-session-info p {
             margin: 0;
-            color: #92400e;
+            color: inherit;
             line-height: 1.6;
         }
 
-        .session-warning small {
+        .session-warning small,
+        .future-session-info small {
             display: block;
             margin-top: 8px;
             line-height: 1.5;
-        }
-
-        .invalid-session-note {
-            color: #92400e;
-            background: #fffbeb;
-            padding: 14px 18px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
         }
 
         /* ATTENDANCE STATISTICS */
@@ -274,6 +279,11 @@
             color: #64748b;
         }
 
+        .status-upcoming {
+            background: #eef2ff;
+            color: #4338ca;
+        }
+
         /* ATTENDANCE ACTION BUTTONS */
 
         .attendance-actions {
@@ -326,6 +336,20 @@
         .attendance-btn:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .attendance-locked {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .attendance-locked svg {
+            width: 16px;
+            height: 16px;
         }
 
         /* SUCCESS AND ERROR MESSAGES */
@@ -557,6 +581,16 @@
 
         </p>
 
+        <p th:if="${validSessionDate}">
+
+            Selected session:
+
+            <strong th:text="${#temporals.format(
+                sessionDate, 'EEEE, dd MMMM yyyy')}">
+            </strong>
+
+        </p>
+
     </section>
 
     <!-- SUCCESS MESSAGE -->
@@ -587,21 +621,22 @@
 
     </div>
 
-    <!-- CLASS STATISTICS -->
+    <!-- SESSION STATISTICS -->
 
-    <section class="participants-stats">
+    <section class="participants-stats"
+             th:if="${validSessionDate}">
 
         <div class="stat-card">
 
             <i data-lucide="users"></i>
 
-            <h3>Class Capacity</h3>
+            <h3>Session Capacity</h3>
 
             <p th:text="${gymClass.capacity}">
                 0
             </p>
 
-            <span>Maximum class participants</span>
+            <span>Maximum session participants</span>
 
         </div>
 
@@ -609,13 +644,13 @@
 
             <i data-lucide="clipboard-check"></i>
 
-            <h3>Total Reservations</h3>
+            <h3>Session Reservations</h3>
 
             <p th:text="${totalParticipants}">
                 0
             </p>
 
-            <span>Members registered for this class</span>
+            <span>Members reserved for this session</span>
 
         </div>
 
@@ -629,7 +664,7 @@
                 0
             </p>
 
-            <span>Remaining class availability</span>
+            <span>Remaining spaces for this session</span>
 
         </div>
 
@@ -639,12 +674,13 @@
 
     <section class="attendance-section">
 
-        <h2>Attendance Management</h2>
+        <h2>Session &amp; Attendance Management</h2>
 
         <p class="attendance-description">
 
-            Select a class session date to record,
-            review or update member attendance.
+            Select a session date to view member reservations,
+            review previous attendance or record attendance
+            for an eligible session.
 
         </p>
 
@@ -665,7 +701,6 @@
                        name="sessionDate"
                        class="session-date-input"
                        th:value="${sessionDate}"
-                       th:max="${today}"
                        required>
 
             </div>
@@ -675,7 +710,7 @@
 
                 <i data-lucide="calendar-days"></i>
 
-                Load Attendance
+                Load Session
 
             </button>
 
@@ -691,8 +726,8 @@
 
             · Selected session:
 
-            <strong th:text="${sessionDate}">
-                2026-11-30
+            <strong th:text="${#temporals.format(
+                sessionDate, 'dd MMM yyyy')}">
             </strong>
 
         </p>
@@ -714,8 +749,33 @@
                 </p>
 
                 <small>
-                    Attendance recording is disabled until
-                    a valid session date is selected.
+                    Select a date that matches the
+                    scheduled weekday of this class.
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- UPCOMING SESSION INFORMATION -->
+
+        <div class="future-session-info"
+             th:if="${validSessionDate and futureSession}">
+
+            <i data-lucide="calendar-clock"></i>
+
+            <div>
+
+                <strong>Upcoming Session</strong>
+
+                <p>
+                    You can view members who have reserved
+                    this upcoming session.
+                </p>
+
+                <small>
+                    Attendance recording is unavailable
+                    until the session date arrives.
                 </small>
 
             </div>
@@ -723,10 +783,9 @@
         </div>
 
         <!-- ATTENDANCE STATISTICS -->
-        <!-- DISPLAY ONLY FOR VALID SESSIONS -->
 
         <div class="attendance-stats"
-             th:if="${validSessionDate}">
+             th:if="${canMarkAttendance}">
 
             <div class="attendance-stat present-card">
 
@@ -776,26 +835,17 @@
 
     <!-- PARTICIPANTS TABLE -->
 
-    <section class="dashboard-actions">
+    <section class="dashboard-actions"
+             th:if="${validSessionDate}">
 
-        <h2>Registered Participants</h2>
+        <h2>Session Participants</h2>
 
         <p>
 
-            View registered members and record their
-            attendance for the selected class session.
+            Members who have reserved the selected
+            class session.
 
         </p>
-
-        <!-- INVALID SESSION INFORMATION -->
-
-        <div class="invalid-session-note"
-             th:unless="${validSessionDate}">
-
-            You can view registered members, but attendance
-            cannot be recorded for the selected date.
-
-        </div>
 
         <!-- EMPTY STATE -->
 
@@ -804,10 +854,11 @@
 
             <i data-lucide="users"></i>
 
-            <h3>No participants yet</h3>
+            <h3>No participants for this session</h3>
 
             <p>
-                No members have reserved this class.
+                No members have reserved this class
+                for the selected date.
             </p>
 
         </div>
@@ -825,6 +876,7 @@
                     <th>Reservation ID</th>
                     <th>Member Name</th>
                     <th>Email</th>
+                    <th>Session Date</th>
                     <th>Reservation</th>
                     <th>Attendance</th>
                     <th>Actions</th>
@@ -850,6 +902,12 @@
                         member@example.com
                     </td>
 
+                    <!-- RESERVED SESSION DATE -->
+
+                    <td th:text="${#temporals.format(
+                        booking.sessionDate, 'dd MMM yyyy')}">
+                    </td>
+
                     <!-- RESERVATION STATUS -->
 
                     <td>
@@ -864,14 +922,14 @@
 
                     <td>
 
-                        <span class="attendance-status status-unavailable"
-                              th:unless="${validSessionDate}">
+                        <span class="attendance-status status-upcoming"
+                              th:if="${futureSession}">
 
-                            Not applicable
+                            Upcoming
 
                         </span>
 
-                        <th:block th:if="${validSessionDate}">
+                        <th:block th:if="${canMarkAttendance}">
 
                             <span class="attendance-status status-present"
                                   th:if="${currentStatus == 'PRESENT'}">
@@ -902,7 +960,21 @@
 
                     <td>
 
-                        <div class="attendance-actions">
+                        <!-- LOCK FUTURE ATTENDANCE -->
+
+                        <span class="attendance-locked"
+                              th:unless="${canMarkAttendance}">
+
+                            <i data-lucide="lock"></i>
+
+                            Attendance locked
+
+                        </span>
+
+                        <!-- AVAILABLE ATTENDANCE ACTIONS -->
+
+                        <div class="attendance-actions"
+                             th:if="${canMarkAttendance}">
 
                             <!-- MARK PRESENT -->
 
@@ -923,7 +995,7 @@
 
                                 <button type="submit"
                                         class="attendance-btn btn-present"
-                                        th:disabled="${!validSessionDate or currentStatus == 'PRESENT'}">
+                                        th:disabled="${!canMarkAttendance or currentStatus == 'PRESENT'}">
 
                                     <i data-lucide="check"></i>
 
@@ -952,7 +1024,7 @@
 
                                 <button type="submit"
                                         class="attendance-btn btn-absent"
-                                        th:disabled="${!validSessionDate or currentStatus == 'ABSENT'}">
+                                        th:disabled="${!canMarkAttendance or currentStatus == 'ABSENT'}">
 
                                     <i data-lucide="x"></i>
 

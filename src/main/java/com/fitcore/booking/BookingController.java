@@ -6,11 +6,13 @@ import com.fitcore.member.MemberRepository;
 import com.fitcore.gymclass.GymClass;
 import com.fitcore.gymclass.GymClassRepository;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Controller
@@ -40,17 +42,22 @@ public class BookingController {
     // DISPLAY NEW BOOKING FORM
     @GetMapping("/bookings/new")
     public String showNewBookingForm(Model model) {
+
         model.addAttribute("members", memberRepository.findAll());
         model.addAttribute("classes", gymClassRepository.findAll());
+        model.addAttribute("today", LocalDate.now());
 
         return "booking-form";
     }
 
-    // SAVE BOOKING WITH VALIDATION
+    // SAVE BOOKING WITH SESSION DATE VALIDATION
     @PostMapping("/bookings/save")
     public String saveBooking(
             @RequestParam Long memberId,
             @RequestParam Long gymClassId,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate sessionDate,
             RedirectAttributes redirectAttributes) {
 
         Member member = memberRepository.findById(memberId)
@@ -61,30 +68,77 @@ public class BookingController {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Invalid gym class ID"));
 
-        // VALIDATION 1: PREVENT DUPLICATE BOOKINGS
-        boolean alreadyBooked =
-                bookingRepository.existsByMember_IdAndGymClass_Id(
-                        memberId, gymClassId);
+        // VALIDATION 1: SESSION DATE IS REQUIRED
+        if (sessionDate == null) {
 
-        if (alreadyBooked) {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "This member has already booked this gym class!"
+                    "Please select a session date."
             );
 
             return "redirect:/bookings/new";
         }
 
-        // VALIDATION 2: CHECK CLASS CAPACITY
+        // VALIDATION 2: PREVENT PAST RESERVATIONS
+        if (sessionDate.isBefore(LocalDate.now())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "You cannot book a session in the past."
+            );
+
+            return "redirect:/bookings/new";
+        }
+
+        // VALIDATION 3: CHECK CLASS SCHEDULE
+        String selectedDay = sessionDate.getDayOfWeek().name();
+        String scheduledDay = String.valueOf(gymClass.getDayOfWeek());
+
+        if (!selectedDay.equalsIgnoreCase(scheduledDay)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "This class only takes place on "
+                            + scheduledDay
+                            + ". Please select a matching date."
+            );
+
+            return "redirect:/bookings/new";
+        }
+
+        // VALIDATION 4: PREVENT DUPLICATE SESSION BOOKINGS
+        boolean alreadyBooked =
+                bookingRepository
+                        .existsByMember_IdAndGymClass_IdAndSessionDate(
+                                memberId,
+                                gymClassId,
+                                sessionDate
+                        );
+
+        if (alreadyBooked) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "This member has already booked this class for the selected date!"
+            );
+
+            return "redirect:/bookings/new";
+        }
+
+        // VALIDATION 5: CHECK SESSION CAPACITY
         long currentBookings =
-                bookingRepository.countByGymClass_Id(gymClassId);
+                bookingRepository.countByGymClass_IdAndSessionDate(
+                        gymClassId,
+                        sessionDate
+                );
 
         int maximumCapacity = gymClass.getCapacity();
 
         if (currentBookings >= maximumCapacity) {
+
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "This gym class is fully booked! No spaces available."
+                    "This session is fully booked! Please select another date."
             );
 
             return "redirect:/bookings/new";
@@ -96,6 +150,7 @@ public class BookingController {
         booking.setMember(member);
         booking.setGymClass(gymClass);
         booking.setBookingDate(LocalDateTime.now());
+        booking.setSessionDate(sessionDate);
 
         bookingRepository.save(booking);
 

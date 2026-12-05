@@ -3,6 +3,7 @@ package com.fitcore;
 
 import com.fitcore.gymclass.GymClass;
 import com.fitcore.gymclass.GymClassRepository;
+import com.fitcore.booking.Booking;
 import com.fitcore.booking.BookingRepository;
 import com.fitcore.trainer.Trainer;
 import com.fitcore.trainer.TrainerRepository;
@@ -14,9 +15,16 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.util.Objects;
 
 @Controller
 public class ClassController {
@@ -35,6 +43,31 @@ public class ClassController {
         this.trainerRepository = trainerRepository;
     }
 
+    // CALCULATE NEXT UPCOMING SESSION
+    private LocalDate getNextSessionDate(GymClass gymClass) {
+
+        DayOfWeek scheduledDay = DayOfWeek.valueOf(
+                gymClass.getDayOfWeek().toUpperCase(Locale.ROOT)
+        );
+
+        LocalDate today = LocalDate.now();
+
+        LocalDate nextSession = today.with(
+                TemporalAdjusters.nextOrSame(scheduledDay)
+        );
+
+        // If today's session has already started,
+        // display the following week's session
+        if (nextSession.equals(today)
+                && gymClass.getStartTime() != null
+                && !gymClass.getStartTime().isAfter(LocalTime.now())) {
+
+            nextSession = nextSession.plusWeeks(1);
+        }
+
+        return nextSession;
+    }
+
     // DISPLAY ALL GYM CLASSES
     @GetMapping("/classes")
     public String showClasses(Model model) {
@@ -45,24 +78,41 @@ public class ClassController {
 
         Map<Long, Long> bookedCounts = new HashMap<>();
         Map<Long, Long> availableSpaces = new HashMap<>();
+        Map<Long, LocalDate> nextSessionDates = new HashMap<>();
 
         for (GymClass gymClass : classes) {
 
+            LocalDate nextSession =
+                    getNextSessionDate(gymClass);
+
             long booked = bookingRepository
-                    .countByGymClass_Id(gymClass.getId());
+                    .countByGymClass_IdAndSessionDate(
+                            gymClass.getId(),
+                            nextSession
+                    );
 
             long available = Math.max(
                     0,
                     gymClass.getCapacity() - booked
             );
 
+            nextSessionDates.put(
+                    gymClass.getId(),
+                    nextSession
+            );
+
             bookedCounts.put(gymClass.getId(), booked);
-            availableSpaces.put(gymClass.getId(), available);
+
+            availableSpaces.put(
+                    gymClass.getId(),
+                    available
+            );
         }
 
         model.addAttribute("classes", classes);
         model.addAttribute("bookedCounts", bookedCounts);
         model.addAttribute("availableSpaces", availableSpaces);
+        model.addAttribute("nextSessionDates", nextSessionDates);
 
         return "classes";
     }
@@ -90,16 +140,24 @@ public class ClassController {
         model.addAttribute("trainers", trainerRepository.findAll());
         model.addAttribute("selectedTrainerId", trainerId);
 
+        GymClass existingClass = null;
+
         // CHECK WHETHER EXISTING CLASS IS VALID
-        if (gymClass.getId() != null
-                && !gymClassRepository.existsById(gymClass.getId())) {
+        if (gymClass.getId() != null) {
 
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "Gym class not found."
-            );
+            existingClass = gymClassRepository
+                    .findById(gymClass.getId())
+                    .orElse(null);
 
-            return "redirect:/classes";
+            if (existingClass == null) {
+
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage",
+                        "Gym class not found."
+                );
+
+                return "redirect:/classes";
+            }
         }
 
         // VALIDATE SELECTED TRAINER
@@ -181,19 +239,84 @@ public class ClassController {
             );
         }
 
-        // PREVENT CAPACITY BELOW EXISTING BOOKINGS
-        if (gymClass.getId() != null) {
+        // PROTECT EXISTING RESERVATIONS
+        if (existingClass != null) {
 
-            long booked = bookingRepository
-                    .countByGymClass_Id(gymClass.getId());
+            List<Booking> existingBookings =
+                    bookingRepository.findByGymClass_Id(
+                            gymClass.getId()
+                    );
 
-            if (gymClass.getCapacity() < booked) {
+            Map<LocalDate, Long> sessionBookingCounts =
+                    new HashMap<>();
+
+            long legacyBookings = 0;
+
+            for (Booking booking : existingBookings) {
+
+                if (booking.getSessionDate() == null) {
+
+                    legacyBookings++;
+
+                } else {
+
+                    sessionBookingCounts.merge(
+                            booking.getSessionDate(),
+                            1L,
+                            Long::sum
+                    );
+                }
+            }
+
+            // FIND THE HIGHEST NUMBER OF BOOKINGS
+            // FOR ANY INDIVIDUAL SESSION
+            long maximumSessionBookings =
+                    sessionBookingCounts.values()
+                            .stream()
+                            .mapToLong(Long::longValue)
+                            .max()
+                            .orElse(0L);
+
+            // Temporarily account for undated reservations
+            long minimumCapacity =
+                    maximumSessionBookings + legacyBookings;
+
+            if (gymClass.getCapacity() < minimumCapacity) {
 
                 bindingResult.rejectValue(
                         "capacity",
                         "capacity.existingBookings",
-                        "Capacity cannot be lower than the number of existing bookings."
+                        "Capacity cannot be lower than "
+                                + minimumCapacity
+                                + " because of existing bookings."
                 );
+            }
+
+            // PREVENT SCHEDULE CHANGES
+            // WHILE RESERVATIONS EXIST
+            if (!existingBookings.isEmpty()) {
+
+                if (!Objects.equals(
+                        existingClass.getDayOfWeek(),
+                        gymClass.getDayOfWeek())) {
+
+                    bindingResult.rejectValue(
+                            "dayOfWeek",
+                            "schedule.existingBookings",
+                            "Cannot change the class day while bookings exist."
+                    );
+                }
+
+                if (!Objects.equals(
+                        existingClass.getStartTime(),
+                        gymClass.getStartTime())) {
+
+                    bindingResult.rejectValue(
+                            "startTime",
+                            "schedule.existingBookings",
+                            "Cannot change the start time while bookings exist."
+                    );
+                }
             }
         }
 

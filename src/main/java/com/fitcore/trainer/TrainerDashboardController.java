@@ -40,6 +40,9 @@ public class TrainerDashboardController {
     private final AttendanceRepository attendanceRepository;
     private final AttendanceService attendanceService;
 
+    private static final ZoneId GYM_TIME_ZONE =
+            ZoneId.of("Europe/Dublin");
+
     public TrainerDashboardController(
             UserAccountRepository userAccountRepository,
             GymClassRepository gymClassRepository,
@@ -57,7 +60,7 @@ public class TrainerDashboardController {
     // GET CURRENT DATE IN IRELAND
     private LocalDate getToday() {
 
-        return LocalDate.now(ZoneId.of("Europe/Dublin"));
+        return LocalDate.now(GYM_TIME_ZONE);
     }
 
     // IDENTIFY AND VERIFY LOGGED-IN TRAINER
@@ -139,7 +142,7 @@ public class TrainerDashboardController {
         }
     }
 
-    // GET MOST RECENT SCHEDULED SESSION
+    // DEFAULT TO TODAY OR NEXT SCHEDULED SESSION
     private LocalDate getDefaultSessionDate(
             GymClass gymClass) {
 
@@ -151,13 +154,13 @@ public class TrainerDashboardController {
         }
 
         return getToday().with(
-                TemporalAdjusters.previousOrSame(
+                TemporalAdjusters.nextOrSame(
                         scheduledDay
                 )
         );
     }
 
-    // VALIDATE ATTENDANCE SESSION DATE
+    // VALIDATE SESSION DATE FOR VIEWING PARTICIPANTS
     private String validateSessionDate(
             GymClass gymClass,
             LocalDate sessionDate) {
@@ -165,12 +168,6 @@ public class TrainerDashboardController {
         if (sessionDate == null) {
 
             return "Please select a session date.";
-        }
-
-        if (sessionDate.isAfter(getToday())) {
-
-            return "Attendance cannot be recorded "
-                    + "for future sessions.";
         }
 
         DayOfWeek scheduledDay =
@@ -187,6 +184,27 @@ public class TrainerDashboardController {
             return "This class is scheduled for "
                     + gymClass.getDayOfWeek()
                     + " only. Please select a valid session date.";
+        }
+
+        return null;
+    }
+
+    // VALIDATE SESSION DATE FOR RECORDING ATTENDANCE
+    private String validateAttendanceDate(
+            GymClass gymClass,
+            LocalDate sessionDate) {
+
+        String sessionError =
+                validateSessionDate(gymClass, sessionDate);
+
+        if (sessionError != null) {
+            return sessionError;
+        }
+
+        if (sessionDate.isAfter(getToday())) {
+
+            return "Attendance cannot be recorded "
+                    + "for future sessions.";
         }
 
         return null;
@@ -240,7 +258,7 @@ public class TrainerDashboardController {
         GymClass gymClass =
                 getOwnedClass(classId, trainer);
 
-        // DEFAULT TO MOST RECENT SCHEDULED SESSION
+        // DEFAULT TO NEXT SCHEDULED SESSION
         if (sessionDate == null) {
 
             sessionDate = getDefaultSessionDate(gymClass);
@@ -253,9 +271,22 @@ public class TrainerDashboardController {
         boolean validSessionDate =
                 sessionError == null;
 
-        // RETRIEVE CLASS RESERVATIONS
-        List<Booking> participants =
-                bookingRepository.findByGymClass_Id(classId);
+        // CHECK WHETHER THIS IS A FUTURE SESSION
+        boolean futureSession =
+                sessionDate.isAfter(getToday());
+
+        // CHECK WHETHER ATTENDANCE CAN BE RECORDED
+        boolean canMarkAttendance =
+                validSessionDate && !futureSession;
+
+        // RETRIEVE RESERVATIONS FOR SELECTED SESSION ONLY
+        List<Booking> participants = validSessionDate
+                ? bookingRepository
+                .findByGymClass_IdAndSessionDate(
+                        classId,
+                        sessionDate
+                )
+                : List.of();
 
         int totalParticipants = participants.size();
 
@@ -276,8 +307,8 @@ public class TrainerDashboardController {
             );
         }
 
-        // LOAD ATTENDANCE ONLY FOR VALID SESSION DATES
-        if (validSessionDate) {
+        // LOAD ATTENDANCE FOR SELECTED SESSION
+        if (canMarkAttendance) {
 
             List<Attendance> attendanceRecords =
                     attendanceRepository
@@ -336,6 +367,8 @@ public class TrainerDashboardController {
         // SEND SESSION VALIDATION INFORMATION
         model.addAttribute("validSessionDate", validSessionDate);
         model.addAttribute("sessionError", sessionError);
+        model.addAttribute("futureSession", futureSession);
+        model.addAttribute("canMarkAttendance", canMarkAttendance);
 
         return "trainer-participants";
     }
@@ -395,15 +428,29 @@ public class TrainerDashboardController {
                         + classId
                         + "/participants";
 
-        // VALIDATE SESSION BEFORE SAVING
+        // VALIDATE ATTENDANCE SESSION DATE
         String sessionError =
-                validateSessionDate(gymClass, sessionDate);
+                validateAttendanceDate(gymClass, sessionDate);
 
         if (sessionError != null) {
 
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     sessionError
+            );
+
+            return redirectUrl;
+        }
+
+        // VERIFY EXACT RESERVED SESSION DATE
+        if (!Objects.equals(
+                booking.getSessionDate(),
+                sessionDate)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "This member does not have a reservation "
+                            + "for the selected session date."
             );
 
             return redirectUrl;

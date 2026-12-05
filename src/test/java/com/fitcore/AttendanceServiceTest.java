@@ -1,3 +1,4 @@
+
 package com.fitcore;
 
 import com.fitcore.attendance.Attendance;
@@ -88,6 +89,9 @@ class AttendanceServiceTest {
                 sessionDate.minusDays(7).atStartOfDay()
         );
 
+        // ASSIGN RESERVED SESSION DATE
+        booking.setSessionDate(sessionDate);
+
         // CREATE TRAINER ACCOUNT
         account = mock(UserAccount.class);
 
@@ -138,11 +142,13 @@ class AttendanceServiceTest {
                 ZoneId.of("Europe/Dublin")
         ).plusDays(7);
 
+        booking.setSessionDate(futureDate);
+
         gymClass.setDayOfWeek(
                 futureDate.getDayOfWeek().name()
         );
 
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> attendanceService.markAttendance(
                         1L,
@@ -150,6 +156,11 @@ class AttendanceServiceTest {
                         AttendanceStatus.PRESENT,
                         "alex"
                 )
+        );
+
+        assertEquals(
+                "Cannot record attendance for a future date.",
+                exception.getMessage()
         );
 
         verify(attendanceRepository, never())
@@ -162,7 +173,9 @@ class AttendanceServiceTest {
 
         LocalDate wrongDate = sessionDate.minusDays(1);
 
-        assertThrows(
+        booking.setSessionDate(wrongDate);
+
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> attendanceService.markAttendance(
                         1L,
@@ -170,6 +183,13 @@ class AttendanceServiceTest {
                         AttendanceStatus.PRESENT,
                         "alex"
                 )
+        );
+
+        assertEquals(
+                "This class is scheduled for "
+                        + gymClass.getDayOfWeek()
+                        + " only.",
+                exception.getMessage()
         );
 
         verify(attendanceRepository, never())
@@ -184,7 +204,7 @@ class AttendanceServiceTest {
                 sessionDate.plusDays(1).atStartOfDay()
         );
 
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> attendanceService.markAttendance(
                         1L,
@@ -192,6 +212,12 @@ class AttendanceServiceTest {
                         AttendanceStatus.PRESENT,
                         "alex"
                 )
+        );
+
+        assertEquals(
+                "Attendance cannot be recorded before "
+                        + "the member's reservation date.",
+                exception.getMessage()
         );
 
         verify(attendanceRepository, never())
@@ -235,6 +261,10 @@ class AttendanceServiceTest {
 
         Attendance existingAttendance = new Attendance();
 
+        ReflectionTestUtils.setField(
+                existingAttendance, "id", 1L
+        );
+
         existingAttendance.setBooking(booking);
         existingAttendance.setSessionDate(sessionDate);
         existingAttendance.setStatus(
@@ -261,5 +291,58 @@ class AttendanceServiceTest {
 
         verify(attendanceRepository, times(1))
                 .save(same(existingAttendance));
+    }
+
+    // TEST 7: MISSING RESERVED SESSION DATE
+    @Test
+    void missingReservedSessionDateShouldBeRejected() {
+
+        booking.setSessionDate(null);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> attendanceService.markAttendance(
+                        1L,
+                        sessionDate,
+                        AttendanceStatus.PRESENT,
+                        "alex"
+                )
+        );
+
+        assertEquals(
+                "This reservation does not have an assigned session date. "
+                        + "Please contact the administrator.",
+                exception.getMessage()
+        );
+
+        verify(attendanceRepository, never())
+                .save(any(Attendance.class));
+    }
+
+    // TEST 8: DIFFERENT RESERVED SESSION DATE
+    @Test
+    void differentReservedSessionDateShouldBeRejected() {
+
+        LocalDate differentDate = sessionDate.minusDays(7);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> attendanceService.markAttendance(
+                        1L,
+                        differentDate,
+                        AttendanceStatus.PRESENT,
+                        "alex"
+                )
+        );
+
+        assertEquals(
+                "This member has a reservation for "
+                        + sessionDate
+                        + " only.",
+                exception.getMessage()
+        );
+
+        verify(attendanceRepository, never())
+                .save(any(Attendance.class));
     }
 }

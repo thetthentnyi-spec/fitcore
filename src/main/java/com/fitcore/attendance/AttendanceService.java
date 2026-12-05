@@ -1,3 +1,4 @@
+
 package com.fitcore.attendance;
 
 import com.fitcore.booking.Booking;
@@ -149,6 +150,37 @@ public class AttendanceService {
             );
         }
 
+        // CHECK WHETHER RESERVATION HAS A SESSION DATE
+        if (booking.getSessionDate() == null) {
+
+            logger.warn(
+                    "Attendance rejected: reservation has no assigned session date, bookingId={}",
+                    bookingId
+            );
+
+            throw new IllegalArgumentException(
+                    "This reservation does not have an assigned session date. "
+                            + "Please contact the administrator."
+            );
+        }
+
+        // VERIFY EXACT RESERVED SESSION DATE
+        if (!sessionDate.equals(booking.getSessionDate())) {
+
+            logger.warn(
+                    "Attendance rejected: session date mismatch, bookingId={}, reservedDate={}, requestedDate={}",
+                    bookingId,
+                    booking.getSessionDate(),
+                    sessionDate
+            );
+
+            throw new IllegalArgumentException(
+                    "This member has a reservation for "
+                            + booking.getSessionDate()
+                            + " only."
+            );
+        }
+
         // GET CURRENT DATE IN IRELAND
         LocalDate today = LocalDate.now(GYM_TIME_ZONE);
 
@@ -177,7 +209,7 @@ public class AttendanceService {
             throw new IllegalArgumentException(
                     "This class is scheduled for "
                             + gymClass.getDayOfWeek()
-                            + " only. Please select a valid session date."
+                            + " only."
             );
         }
 

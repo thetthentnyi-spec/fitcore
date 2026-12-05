@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -11,6 +10,58 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+
+        .account-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .account-created {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .account-missing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .account-status svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .btn-account {
+            background: #5865e8;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .btn-account:hover {
+            background: #4653d4;
+        }
+
+        .trainer-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .trainer-actions form {
+            margin: 0;
+        }
+
+    </style>
+
 </head>
 
 <body>
@@ -34,8 +85,14 @@
 
     <!-- PAGE TITLE -->
     <div class="page-title">
+
         <h1>Manage Trainers</h1>
-        <p>Register and manage gym instructors and their specialisations.</p>
+
+        <p>
+            Register and manage gym instructors,
+            their specialisations and login accounts.
+        </p>
+
     </div>
 
     <!-- SUCCESS MESSAGE -->
@@ -65,8 +122,11 @@
             <h2>Registered Trainers</h2>
 
             <a th:href="@{/trainers/new}" class="btn">
+
                 <i data-lucide="user-plus"></i>
+
                 Register Trainer
+
             </a>
 
         </div>
@@ -77,19 +137,23 @@
             <table>
 
                 <thead>
+
                 <tr>
                     <th>ID</th>
                     <th>Trainer Name</th>
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Specialisation</th>
+                    <th>Login Account</th>
                     <th>Actions</th>
                 </tr>
+
                 </thead>
 
                 <tbody>
 
-                <tr th:each="trainer : ${trainers}">
+                <tr th:each="trainer : ${trainers}"
+                    th:with="hasAccount=${trainersWithAccounts.contains(trainer.id)}">
 
                     <td th:text="${trainer.id}"></td>
 
@@ -101,15 +165,51 @@
 
                     <td th:text="${trainer.specialisation}"></td>
 
+                    <!-- LOGIN ACCOUNT STATUS -->
                     <td>
 
-                        <div class="actions">
+                        <span th:if="${hasAccount}"
+                              class="account-status account-created">
+
+                            <i data-lucide="shield-check"></i>
+
+                            Account Created
+
+                        </span>
+
+                        <span th:unless="${hasAccount}"
+                              class="account-status account-missing">
+
+                            <i data-lucide="user-round-x"></i>
+
+                            No Account
+
+                        </span>
+
+                    </td>
+
+                    <!-- TRAINER ACTIONS -->
+                    <td>
+
+                        <div class="actions trainer-actions">
+
+                            <!-- CREATE LOGIN ACCOUNT -->
+                            <a th:unless="${hasAccount}"
+                               th:href="@{/trainers/account/{id}(id=${trainer.id})}"
+                               class="btn btn-account">
+
+                                <i data-lucide="user-plus"></i>
+
+                                Create Account
+
+                            </a>
 
                             <!-- EDIT TRAINER -->
                             <a th:href="@{/trainers/edit/{id}(id=${trainer.id})}"
                                class="btn btn-secondary">
 
                                 <i data-lucide="pencil"></i>
+
                                 Edit
 
                             </a>
@@ -123,6 +223,7 @@
                                         class="btn btn-danger">
 
                                     <i data-lucide="trash-2"></i>
+
                                     Delete
 
                                 </button>
@@ -138,7 +239,7 @@
                 <!-- EMPTY STATE -->
                 <tr th:if="${#lists.isEmpty(trainers)}">
 
-                    <td colspan="6"
+                    <td colspan="7"
                         style="text-align: center; padding: 30px;">
 
                         No trainers registered yet.
@@ -159,9 +260,11 @@
 </main>
 
 <script>
+
     if (window.lucide) {
         lucide.createIcons();
     }
+
 </script>
 
 </body>

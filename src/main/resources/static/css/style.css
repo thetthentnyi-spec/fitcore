@@ -1,11 +1,10 @@
-
 /* ===================================
    FITCORE - MAIN STYLESHEET
 =================================== */
 
 :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
+    --primary: #4865e8;
+    --primary-dark: #304ec5;
     --dark: #0f172a;
     --background: #f1f5f9;
     --white: #ffffff;
@@ -76,15 +75,28 @@ h1, h2, h3 {
 =================================== */
 
 .container {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 20px;
+    width: 100%;
+    max-width: 1500px;
+    margin: 35px auto;
+    padding: 0 30px;
 }
 
 .page-title {
+    margin-bottom: 24px;
+}
+
+.page-title h1 {
     font-size: 32px;
     font-weight: 700;
-    margin-bottom: 24px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+}
+
+.page-title p {
+    font-size: 16px;
+    font-weight: 400;
+    color: #64748b;
+    margin: 0;
 }
 
 /* ===================================
@@ -97,6 +109,12 @@ h1, h2, h3 {
     border-radius: 14px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
     margin-bottom: 24px;
+    min-width: 0;
+}
+
+.card h2 {
+    font-size: 23px;
+    margin-bottom: 18px;
 }
 
 /* ===================================
@@ -104,7 +122,10 @@ h1, h2, h3 {
 =================================== */
 
 .btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     padding: 10px 18px;
     border: none;
     border-radius: 8px;
@@ -113,36 +134,56 @@ h1, h2, h3 {
     text-decoration: none;
     font: inherit;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn:hover {
     background: var(--primary-dark);
 }
 
-.btn-danger {
+.btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.btn-danger,
+.btn-delete {
     background: var(--danger);
 }
 
-.btn-danger:hover {
+.btn-danger:hover,
+.btn-delete:hover {
     background: #b91c1c;
 }
 
-.btn-secondary {
+.btn-secondary,
+.btn-edit {
     background: #64748b;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover,
+.btn-edit:hover {
     background: #475569;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* ===================================
    GENERAL TABLES
 =================================== */
 
-.table-wrapper {
+.table-wrapper,
+.table-container {
+    width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -155,22 +196,136 @@ th, td {
     padding: 14px 16px;
     text-align: left;
     border-bottom: 1px solid var(--border);
+    vertical-align: middle;
 }
 
 th {
     background: #f8fafc;
     color: var(--dark);
-    font-weight: 700;
+    font-weight: 600;
 }
 
-tr:hover {
+tbody tr:hover {
     background: #f8fafc;
 }
+
+.table-container table,
+.table-wrapper table {
+    width: 100%;
+    min-width: 100%;
+}
+
+.table-container th,
+.table-container td,
+.table-wrapper th,
+.table-wrapper td {
+    padding: 14px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.table-container td,
+.table-wrapper td {
+    color: #475569;
+}
+
+.table-container th,
+.table-wrapper th {
+    color: #111827;
+    background: #f8fafc;
+}
+
+/* ===================================
+   TABLE ACTION BUTTONS
+=================================== */
 
 .actions {
     display: flex;
     align-items: center;
+    flex-wrap: nowrap;
     gap: 8px;
+    white-space: nowrap;
+}
+
+.actions form {
+    display: inline-flex;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.actions .btn {
+    flex-shrink: 0;
+}
+
+table .btn,
+.table-container .btn,
+.table-wrapper .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+table .btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+table td:last-child {
+    white-space: nowrap;
+}
+
+table td:last-child form {
+    display: inline-flex;
+    margin: 0;
+    vertical-align: middle;
+}
+
+table td:last-child > .btn {
+    margin-right: 5px;
+}
+
+/* ===================================
+   ACCOUNT AND STATUS LABELS
+=================================== */
+
+.account-status,
+.status-badge,
+.account-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.account-status svg,
+.status-badge svg,
+.account-badge svg {
+    width: 15px;
+    height: 15px;
+}
+
+.status-active,
+.account-created {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-inactive,
+.no-account {
+    background: #fef3c7;
+    color: #92400e;
 }
 
 /* ===================================
@@ -209,22 +364,31 @@ tr:hover {
 .form-card input[type="email"],
 .form-card input[type="tel"],
 .form-card input[type="time"],
+.form-card input[type="date"],
 .form-card input[type="number"],
-.form-card select {
+.form-card input[type="password"],
+.form-card select,
+.form-card textarea {
     width: 100%;
-    padding: 14px 18px;
+    min-height: 48px;
+    padding: 12px 16px;
     border: 1px solid #dbe2ee;
     border-radius: 8px;
-    font-size: 16px;
-    box-sizing: border-box;
+    font-size: 15px;
     background-color: white;
+    color: var(--dark);
     font-family: inherit;
     transition: border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
+.form-card input[type="date"] {
+    cursor: pointer;
+}
+
 .form-card input:focus,
-.form-card select:focus {
+.form-card select:focus,
+.form-card textarea:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(88, 101, 232, 0.12);
@@ -240,7 +404,16 @@ tr:hover {
     font-weight: 600;
 }
 
-/* Form Action Buttons */
+.form-card small {
+    display: block;
+    margin-top: 7px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* ===================================
+   FORM ACTION BUTTONS
+=================================== */
 
 .form-actions {
     display: flex;
@@ -250,22 +423,12 @@ tr:hover {
 }
 
 .form-actions .btn {
-    padding: 14px 22px;
-    border: none;
-    border-radius: 8px;
-    background: #4865e8;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-.form-actions .btn:hover {
-    background: #304ec5;
+    padding: 12px 22px;
+    font-size: 15px;
 }
 
 .form-actions .btn-secondary {
-    background: #6b778d;
+    background: #64748b;
 }
 
 .form-actions .btn-secondary:hover {
@@ -285,6 +448,45 @@ tr:hover {
     box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
 }
 
+.field-error,
+.error-text {
+    color: #b91c1c;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* ===================================
+   SUCCESS AND ERROR MESSAGES
+=================================== */
+
+.alert {
+    padding: 14px 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert-danger,
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.alert-warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
 /* ===================================
    ADMIN DASHBOARD
 =================================== */
@@ -294,8 +496,6 @@ tr:hover {
     margin: 0 auto;
     padding: 35px 30px;
 }
-
-/* Dashboard Welcome Section */
 
 .dashboard-welcome {
     margin-bottom: 28px;
@@ -334,7 +534,6 @@ tr:hover {
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
     min-height: 0;
     height: auto;
-
     transition: transform 0.3s ease,
     box-shadow 0.3s ease;
 }
@@ -343,8 +542,6 @@ tr:hover {
     transform: translateY(-6px);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.10);
 }
-
-/* Statistics Icons */
 
 .stat-card svg {
     width: 28px;
@@ -355,7 +552,6 @@ tr:hover {
     background: var(--accent-light);
     border-radius: 14px;
     box-sizing: content-box;
-
     transition: transform 0.3s ease,
     background 0.3s ease;
 }
@@ -365,15 +561,11 @@ tr:hover {
     background: #e0e5ff;
 }
 
-/* Statistics Headings */
-
 .stat-card h3 {
     font-size: 16px;
     color: #475569;
     margin: 0 0 12px;
 }
-
-/* Statistics Numbers */
 
 .stat-card p {
     font-size: 34px;
@@ -382,8 +574,6 @@ tr:hover {
     margin: 0 0 12px;
     line-height: 1.2;
 }
-
-/* Statistics Descriptions */
 
 .stat-card span {
     display: block;
@@ -417,15 +607,11 @@ tr:hover {
     margin-bottom: 24px;
 }
 
-/* Management Actions Grid */
-
 .action-buttons {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
-
-/* Management Action Cards */
 
 .dashboard-btn {
     display: flex;
@@ -433,112 +619,39 @@ tr:hover {
     align-items: center;
     justify-content: center;
     gap: 12px;
-
     min-height: 120px;
     padding: 20px 15px;
-
     background: #f8faff;
     color: #334155;
-
     border: 1px solid #e0e7f5;
     border-radius: 12px;
-
     font-size: 15px;
     font-weight: 600;
     text-align: center;
     text-decoration: none;
-
     transition: background 0.2s ease,
     border-color 0.2s ease,
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-/* Management Action Icons */
-
 .dashboard-btn svg {
     width: 26px;
     height: 26px;
     padding: 10px;
     box-sizing: content-box;
-
     color: var(--accent);
     background: var(--accent-light);
     border-radius: 12px;
-
     flex-shrink: 0;
 }
-
-/* Management Action Hover Effects */
 
 .dashboard-btn:hover {
     background: #eef2ff;
     border-color: #a5b4fc;
     color: #4338ca;
-
     transform: translateY(-3px);
-
-    box-shadow: 0 6px 18px
-    rgba(88, 101, 232, 0.12);
-}
-
-/* ===================================
-   GYM CLASSES TABLE
-=================================== */
-
-.table-container {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.table-container table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.table-container th,
-.table-container td {
-    padding: 16px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.table-container th {
-    background: #f8fafc;
-    color: #111827;
-    font-weight: 600;
-}
-
-.table-container td {
-    color: #475569;
-}
-
-.table-container tbody tr:hover {
-    background: #f8fafc;
-}
-
-.table-container .btn {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 8px;
-    color: white;
-    cursor: pointer;
-}
-
-.table-container .btn-edit {
-    background: var(--accent);
-}
-
-.table-container .btn-edit:hover {
-    background: #4338ca;
-}
-
-.table-container .btn-delete {
-    background: #c0392b;
-}
-
-.table-container .btn-delete:hover {
-    background: #a93226;
+    box-shadow: 0 6px 18px rgba(88, 101, 232, 0.12);
 }
 
 /* ===================================
@@ -576,9 +689,10 @@ tr:hover {
 
     .container {
         margin: 20px auto;
+        padding: 0 16px;
     }
 
-    .page-title {
+    .page-title h1 {
         font-size: 26px;
     }
 
@@ -650,6 +764,10 @@ tr:hover {
 
     .form-card {
         margin: 20px auto;
+    }
+
+    .form-actions .btn {
+        flex: 1;
     }
 
 }

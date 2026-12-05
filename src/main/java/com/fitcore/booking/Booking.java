@@ -5,6 +5,7 @@ import com.fitcore.member.Member;
 import com.fitcore.gymclass.GymClass;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,6 +25,9 @@ public class Booking {
     private GymClass gymClass;
 
     private LocalDateTime bookingDate;
+
+    @Column(name = "session_date")
+    private LocalDate sessionDate;
 
     public Booking() {
     }
@@ -54,5 +58,13 @@ public class Booking {
 
     public void setBookingDate(LocalDateTime bookingDate) {
         this.bookingDate = bookingDate;
+    }
+
+    public LocalDate getSessionDate() {
+        return sessionDate;
+    }
+
+    public void setSessionDate(LocalDate sessionDate) {
+        this.sessionDate = sessionDate;
     }
 }

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -29,12 +30,13 @@
 
     <!-- ERROR MESSAGE -->
     <div th:if="${errorMessage}"
+         role="alert"
          style="background-color: #ffe6e6;
-            color: #b42318;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 500;">
+                color: #b42318;
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-weight: 500;">
 
         <span th:text="${errorMessage}"></span>
 
@@ -42,12 +44,13 @@
 
     <!-- SUCCESS MESSAGE -->
     <div th:if="${successMessage}"
+         role="status"
          style="background-color: #e6f7ed;
-            color: #16803c;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 500;">
+                color: #16803c;
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-weight: 500;">
 
         <span th:text="${successMessage}"></span>
 
@@ -57,7 +60,7 @@
 
         <h2>Gym Classes</h2>
 
-        <p>Manage gym classes, schedules and availability.</p>
+        <p>Manage gym classes, schedules and session availability.</p>
 
         <a class="btn" th:href="@{/classes/new}">
             + Add New Class
@@ -69,6 +72,13 @@
 
         <h2>Available Classes</h2>
 
+        <p style="color: #64748b;
+                  font-size: 14px;
+                  margin-bottom: 20px;">
+            Booking counts and available spaces are calculated
+            for the next upcoming session of each class.
+        </p>
+
         <div class="table-container">
 
             <table>
@@ -79,6 +89,7 @@
                     <th>Class Name</th>
                     <th>Trainer</th>
                     <th>Schedule</th>
+                    <th>Next Session</th>
                     <th>Capacity</th>
                     <th>Booked</th>
                     <th>Available</th>
@@ -91,35 +102,55 @@
 
                 <tr th:each="gymClass : ${classes}">
 
+                    <!-- CLASS ID -->
                     <td th:text="${gymClass.id}"></td>
 
+                    <!-- CLASS NAME -->
                     <td th:text="${gymClass.className}"></td>
 
-                    <!-- DISPLAY TRAINER FROM RELATED ENTITY -->
+                    <!-- ASSIGNED TRAINER -->
                     <td th:text="${gymClass.assignedTrainer != null
                         ? gymClass.assignedTrainer.fullName
                         : 'Unassigned'}">
                     </td>
 
-                    <!-- CLASS SCHEDULE -->
+                    <!-- RECURRING CLASS SCHEDULE -->
                     <td>
+
                         <span th:text="${gymClass.dayOfWeek}"></span>,
+
                         <span th:text="${gymClass.startTime}"></span>
+
                     </td>
 
+                    <!-- NEXT UPCOMING SESSION -->
+                    <td>
+
+                        <span th:text="${nextSessionDates[gymClass.id] != null
+                              ? #temporals.format(
+                                  nextSessionDates[gymClass.id],
+                                  'dd MMM yyyy')
+                              : 'N/A'}"
+                              style="font-weight: 600;">
+                        </span>
+
+                    </td>
+
+                    <!-- MAXIMUM SESSION CAPACITY -->
                     <td th:text="${gymClass.capacity}"></td>
 
-                    <!-- NUMBER OF BOOKINGS -->
+                    <!-- BOOKINGS FOR NEXT SESSION -->
                     <td th:text="${bookedCounts[gymClass.id]}">
                         0
                     </td>
 
-                    <!-- REMAINING SPACES -->
-                    <td th:text="${availableSpaces[gymClass.id]}">
+                    <!-- AVAILABLE SPACES FOR NEXT SESSION -->
+                    <td th:text="${availableSpaces[gymClass.id]}"
+                        style="font-weight: 600;">
                         0
                     </td>
 
-                    <!-- CLASS AVAILABILITY -->
+                    <!-- NEXT SESSION AVAILABILITY STATUS -->
                     <td>
 
                         <span th:if="${availableSpaces[gymClass.id] > 0}"
@@ -163,7 +194,7 @@
                 <!-- EMPTY CLASS LIST -->
                 <tr th:if="${#lists.isEmpty(classes)}">
 
-                    <td colspan="9">
+                    <td colspan="10">
                         No gym classes registered yet.
                     </td>
 
