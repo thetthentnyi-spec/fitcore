@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>FitCore Gym - Bookings</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">FitCore Gym</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Bookings</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <h1 class="page-title">Booking Management</h1>
+
+    <div class="card">
+        <h2>Gym Bookings</h2>
+        <p>Manage member reservations and gym classes.</p>
+
+        <a class="btn" th:href="@{/bookings/new}">
+            + New Booking
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>All Bookings</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Member</th>
+                    <th>Gym Class</th>
+                    <th>Booking Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="booking : ${bookings}">
+
+                    <td th:text="${booking.id}"></td>
+
+                    <td th:text="${booking.member.firstName + ' ' + booking.member.lastName}"></td>
+
+                    <td th:text="${booking.gymClass.className}"></td>
+
+                    <td th:text="${booking.bookingDate != null
+                        ? #temporals.format(
+                            booking.bookingDate,
+                            'dd MMM yyyy, HH:mm')
+                        : 'N/A'}">
+                    </td>
+
+
+                    <td>
+                        <form th:action="@{/bookings/delete/{id}(id=${booking.id})}"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                            <button type="submit" class="btn btn-delete">
+                                Cancel
+                            </button>
+
+                        </form>
+                    </td>
+
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="5">
+                        No bookings registered yet.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

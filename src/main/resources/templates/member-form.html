@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCore - Member Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a th:href="@{/}" class="logo">FitCore Gym</a>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/members/new}">Add Member</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="card form-card">
+
+        <h1 class="page-title"
+            th:text="${member.id == null}
+                ? 'Register New Member'
+                : 'Edit Member'">
+            Member Form
+        </h1>
+
+        <p>Enter the member information below.</p>
+
+        <form th:action="@{/members/save}"
+              th:object="${member}"
+              method="post"
+              novalidate>
+
+            <!-- PRESERVE MEMBER ID WHEN EDITING -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- FIRST NAME -->
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+
+                <input type="text"
+                       id="firstName"
+                       th:field="*{firstName}"
+                       class="form-control"
+                       th:classappend="${#fields.hasErrors('firstName')}
+                           ? ' input-error' : ''">
+
+                <small th:if="${#fields.hasErrors('firstName')}"
+                       th:errors="*{firstName}"
+                       style="color: #b42318;
+                              display: block;
+                              margin-top: 6px;">
+                </small>
+            </div>
+
+            <!-- LAST NAME -->
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+
+                <input type="text"
+                       id="lastName"
+                       th:field="*{lastName}"
+                       class="form-control"
+                       th:classappend="${#fields.hasErrors('lastName')}
+                           ? ' input-error' : ''">
+
+                <small th:if="${#fields.hasErrors('lastName')}"
+                       th:errors="*{lastName}"
+                       style="color: #b42318;
+                              display: block;
+                              margin-top: 6px;">
+                </small>
+            </div>
+
+            <!-- EMAIL -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       th:field="*{email}"
+                       class="form-control"
+                       th:classappend="${#fields.hasErrors('email')}
+                           ? ' input-error' : ''">
+
+                <small th:if="${#fields.hasErrors('email')}"
+                       th:errors="*{email}"
+                       style="color: #b42318;
+                              display: block;
+                              margin-top: 6px;">
+                </small>
+            </div>
+
+            <!-- PHONE -->
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+
+                <input type="tel"
+                       id="phone"
+                       th:field="*{phone}"
+                       class="form-control"
+                       th:classappend="${#fields.hasErrors('phone')}
+                           ? ' input-error' : ''">
+
+                <small th:if="${#fields.hasErrors('phone')}"
+                       th:errors="*{phone}"
+                       style="color: #b42318;
+                              display: block;
+                              margin-top: 6px;">
+                </small>
+            </div>
+
+            <!-- FORM ACTIONS -->
+            <button type="submit"
+                    class="btn"
+                    th:text="${member.id == null}
+                        ? 'Register Member'
+                        : 'Save Changes'">
+                Save Member
+            </button>
+
+            <a th:href="@{/members}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+
+</main>
+
+</body>
+</html>

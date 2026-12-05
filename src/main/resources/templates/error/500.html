@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitCore | Server Error</title>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #151b2d;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .error-card {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 45px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(15, 23, 42, 0.08);
+        }
+
+        .error-icon {
+            width: 90px;
+            height: 90px;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+        }
+
+        .error-icon svg {
+            width: 46px;
+            height: 46px;
+        }
+
+        .error-code {
+            font-size: 80px;
+            font-weight: 800;
+            color: #6366e8;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 15px 0;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #6366e8;
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .back-button:hover {
+            background: #4f46e5;
+        }
+
+        .back-button svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .footer {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 35px;
+            padding-top: 20px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .error-card {
+                padding: 30px 20px;
+            }
+
+            .error-code {
+                font-size: 65px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="error-card">
+
+    <div class="error-icon">
+        <i data-lucide="server-crash"></i>
+    </div>
+
+    <div class="error-code">500</div>
+
+    <h1>Internal Server Error</h1>
+
+    <p>
+        Something went wrong while processing your request.
+        Please try again later or contact your system
+        administrator if the problem continues.
+    </p>
+
+    <a class="back-button"
+       th:href="@{/login}">
+
+        <i data-lucide="arrow-left"></i>
+
+        Return to Staff Portal
+
+    </a>
+
+    <div class="footer">
+        FitCore | Secure Staff Portal
+    </div>
+
+</main>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

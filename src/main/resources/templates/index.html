@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitCore - Administration Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .action-buttons {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        /* AUTHENTICATED USER SECTION */
+
+        .navbar {
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .account-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .account-info svg {
+            width: 20px;
+            height: 20px;
+            color: #a5b4fc;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .logout-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        @media (max-width: 1000px) {
+            .action-buttons {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .nav-account {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-account {
+                width: 100%;
+                justify-content: space-between;
+                margin-left: 0;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- ADMIN NAVIGATION BAR -->
+<nav class="navbar">
+
+    <div class="logo">FitCore | Admin Portal</div>
+
+    <div class="nav-links">
+
+        <a th:href="@{/}">Overview</a>
+
+        <a th:href="@{/members}">Members</a>
+
+        <a th:href="@{/trainers}">Trainers</a>
+
+        <a th:href="@{/classes}">Classes</a>
+
+        <a th:href="@{/bookings}">Reservations</a>
+
+    </div>
+
+    <!-- AUTHENTICATED ACCOUNT -->
+    <div class="nav-account">
+
+        <div class="account-info">
+
+            <i data-lucide="circle-user-round"></i>
+
+            <span th:text="${#httpServletRequest != null
+                ? #httpServletRequest.remoteUser
+                : 'Admin'}">Admin</span>
+
+        </div>
+
+        <!-- SECURE LOGOUT -->
+        <form class="logout-form"
+              th:action="@{/logout}"
+              method="post">
+
+            <button type="submit" class="logout-btn">
+
+                <i data-lucide="log-out"></i>
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="dashboard-container">
+
+    <!-- ADMIN WELCOME SECTION -->
+    <section class="dashboard-welcome">
+
+        <h1>Gym Management Overview</h1>
+
+        <p>
+            Monitor gym operations, manage members and trainers,
+            organise classes and oversee reservations.
+        </p>
+
+    </section>
+
+    <!-- LIVE OPERATIONAL STATISTICS -->
+    <section class="dashboard-stats">
+
+        <!-- REGISTERED MEMBERS -->
+        <div class="stat-card">
+
+            <i data-lucide="users"></i>
+
+            <h3>Registered Members</h3>
+
+            <p th:text="${totalMembers}">0</p>
+
+            <span>Total members registered in the system</span>
+
+        </div>
+
+        <!-- REGISTERED TRAINERS -->
+        <div class="stat-card">
+
+            <i data-lucide="user-round"></i>
+
+            <h3>Registered Trainers</h3>
+
+            <p th:text="${totalTrainers}">0</p>
+
+            <span>Total trainers registered in the system</span>
+
+        </div>
+
+        <!-- TOTAL GYM CLASSES -->
+        <div class="stat-card">
+
+            <i data-lucide="dumbbell"></i>
+
+            <h3>Total Gym Classes</h3>
+
+            <p th:text="${totalClasses}">0</p>
+
+            <span>Classes registered in the system</span>
+
+        </div>
+
+        <!-- TOTAL RESERVATIONS -->
+        <div class="stat-card">
+
+            <i data-lucide="clipboard-list"></i>
+
+            <h3>Total Reservations</h3>
+
+            <p th:text="${totalBookings}">0</p>
+
+            <span>Recorded member class reservations</span>
+
+        </div>
+
+    </section>
+
+    <!-- ADMIN MANAGEMENT ACTIONS -->
+    <section class="dashboard-actions">
+
+        <h2>Management Actions</h2>
+
+        <p>
+            Access administrative tools to manage
+            daily gym operations.
+        </p>
+
+        <div class="action-buttons">
+
+            <!-- MANAGE MEMBERS -->
+            <a class="dashboard-btn"
+               th:href="@{/members}">
+
+                <i data-lucide="users"></i>
+                Manage Members
+
+            </a>
+
+            <!-- MANAGE TRAINERS -->
+            <a class="dashboard-btn"
+               th:href="@{/trainers}">
+
+                <i data-lucide="contact-round"></i>
+                Manage Trainers
+
+            </a>
+
+            <!-- MANAGE CLASSES -->
+            <a class="dashboard-btn"
+               th:href="@{/classes}">
+
+                <i data-lucide="dumbbell"></i>
+                Manage Classes
+
+            </a>
+
+            <!-- MANAGE RESERVATIONS -->
+            <a class="dashboard-btn"
+               th:href="@{/bookings}">
+
+                <i data-lucide="clipboard-list"></i>
+                Manage Reservations
+
+            </a>
+
+            <!-- REGISTER MEMBER -->
+            <a class="dashboard-btn"
+               th:href="@{/members/new}">
+
+                <i data-lucide="user-plus"></i>
+                Register Member
+
+            </a>
+
+            <!-- REGISTER TRAINER -->
+            <a class="dashboard-btn"
+               th:href="@{/trainers/new}">
+
+                <i data-lucide="user-round-plus"></i>
+                Register Trainer
+
+            </a>
+
+            <!-- SCHEDULE CLASS -->
+            <a class="dashboard-btn"
+               th:href="@{/classes/new}">
+
+                <i data-lucide="calendar-plus"></i>
+                Schedule Class
+
+            </a>
+
+            <!-- CREATE RESERVATION -->
+            <a class="dashboard-btn"
+               th:href="@{/bookings/new}">
+
+                <i data-lucide="clipboard-plus"></i>
+                Create Member Reservation
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

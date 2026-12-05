@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitCore - Create Trainer Account</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .account-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .account-heading {
+            margin-bottom: 25px;
+        }
+
+        .account-heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .account-heading p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .account-card {
+            background: white;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        .trainer-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f1f3ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+        }
+
+        .trainer-avatar {
+            background: #e0e3ff;
+            color: #6366db;
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .trainer-info h3 {
+            margin: 0 0 5px;
+            color: #0f172a;
+        }
+
+        .trainer-info p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .account-field {
+            margin-bottom: 22px;
+        }
+
+        .account-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #1e293b;
+        }
+
+        .account-input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .account-input:focus {
+            outline: 2px solid #6366db;
+            border-color: #6366db;
+        }
+
+        .field-help {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .role-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: #f1f5f9;
+            border-radius: 9px;
+            color: #475569;
+        }
+
+        .role-display svg {
+            width: 20px;
+            color: #6366db;
+        }
+
+        .account-error {
+            padding: 15px;
+            margin-bottom: 22px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 9px;
+        }
+
+        .account-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .create-account-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            flex: 1;
+            background: #6366db;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .create-account-btn:hover {
+            background: #4f46c7;
+        }
+
+        .cancel-account-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 22px;
+            background: #e2e8f0;
+            color: #334155;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .security-note svg {
+            width: 17px;
+        }
+
+        @media (max-width: 550px) {
+            .account-container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .account-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">FitCore | Admin Portal</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Overview</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/trainers}">Trainers</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Reservations</a>
+    </div>
+
+</nav>
+
+<main class="account-container">
+
+    <section class="account-heading">
+
+        <h1>Create Trainer Account</h1>
+
+        <p>
+            Create a secure staff login for a registered trainer.
+        </p>
+
+    </section>
+
+    <section class="account-card">
+
+        <!-- TRAINER INFORMATION -->
+        <div class="trainer-info">
+
+            <div class="trainer-avatar">
+                <i data-lucide="user-round"></i>
+            </div>
+
+            <div>
+                <h3 th:text="${trainer.fullName}">
+                    Trainer Name
+                </h3>
+
+                <p th:text="${trainer.specialisation}">
+                    Specialisation
+                </p>
+            </div>
+
+        </div>
+
+        <!-- VALIDATION ERROR -->
+        <div class="account-error"
+             role="alert"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- ACCOUNT CREATION FORM -->
+        <form th:action="@{/trainers/account/{id}(id=${trainer.id})}"
+              method="post">
+
+            <!-- USERNAME -->
+            <div class="account-field">
+
+                <label for="username">Username</label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       class="account-input"
+                       th:value="${username}"
+                       placeholder="e.g. alex.morgan"
+                       minlength="3"
+                       maxlength="100"
+                       pattern="[a-zA-Z0-9._\-]{3,100}"
+                       autocomplete="off"
+                       required>
+
+                <small class="field-help">
+                    Use letters, numbers, dots, underscores or hyphens.
+                </small>
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="account-field">
+
+                <label for="password">Password</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       class="account-input"
+                       placeholder="Enter a secure password"
+                       minlength="12"
+                       maxlength="72"
+                       autocomplete="new-password"
+                       required>
+
+                <small class="field-help">
+                    Use at least 12 characters.
+                    Maximum 72 UTF-8 bytes.
+                </small>
+
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="account-field">
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <input type="password"
+                       id="confirmPassword"
+                       name="confirmPassword"
+                       class="account-input"
+                       placeholder="Re-enter the password"
+                       minlength="12"
+                       maxlength="72"
+                       autocomplete="new-password"
+                       required>
+
+            </div>
+
+            <!-- ACCOUNT ROLE -->
+            <div class="account-field">
+
+                <label>Account Role</label>
+
+                <div class="role-display">
+
+                    <i data-lucide="shield-check"></i>
+
+                    <span>Trainer</span>
+
+                </div>
+
+                <small class="field-help">
+                    This account is intended for trainer-level access.
+                </small>
+
+            </div>
+
+            <!-- FORM ACTIONS -->
+            <div class="account-actions">
+
+                <button type="submit"
+                        class="create-account-btn">
+
+                    <i data-lucide="user-round-plus"></i>
+
+                    Create Account
+
+                </button>
+
+                <a class="cancel-account-btn"
+                   th:href="@{/trainers}">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="security-note">
+
+            <i data-lucide="lock"></i>
+
+            Passwords are securely hashed before storage.
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

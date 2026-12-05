@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitCore - Trainer Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+
+        .trainer-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trainer-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .trainer-logout {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .trainer-logout:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .trainer-welcome {
+            background: linear-gradient(135deg, #151b2d, #343b65);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .trainer-welcome h1 {
+            color: white;
+            margin: 0 0 12px;
+            font-size: 32px;
+        }
+
+        .trainer-welcome p {
+            color: #dbe2f5;
+            line-height: 1.7;
+        }
+
+        .trainer-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.12);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .trainer-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        .trainer-stat-value {
+            font-size: 22px !important;
+            overflow-wrap: anywhere;
+        }
+
+        .trainer-section {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(15,23,42,0.05);
+        }
+
+        .trainer-section h2 {
+            margin-top: 0;
+            color: #151b2d;
+        }
+
+        .trainer-section-description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .trainer-table {
+            overflow-x: auto;
+        }
+
+        .trainer-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .trainer-table th,
+        .trainer-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .trainer-table th {
+            background: #f5f7fa;
+            color: #151b2d;
+        }
+
+        .trainer-empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .trainer-empty svg {
+            width: 40px;
+            height: 40px;
+            color: #6366db;
+        }
+
+        .trainer-profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .trainer-profile-item {
+            background: #f5f7fa;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .trainer-profile-item span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .trainer-profile-item strong {
+            color: #151b2d;
+            font-size: 16px;
+        }
+
+        /* VIEW PARTICIPANTS BUTTON */
+
+        .participants-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #6265df;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .participants-btn:hover {
+            background: #4f46c7;
+            color: white;
+        }
+
+        .participants-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        @media (max-width: 800px) {
+
+            .trainer-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .trainer-profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trainer-welcome {
+                padding: 25px;
+            }
+
+            .trainer-section {
+                padding: 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- TRAINER NAVIGATION BAR -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        FitCore | Trainer Portal
+    </div>
+
+    <div class="nav-links">
+
+        <a th:href="@{/trainer/dashboard}">
+            Overview
+        </a>
+
+        <a href="#my-classes">
+            My Classes
+        </a>
+
+        <a href="#my-profile">
+            My Profile
+        </a>
+
+    </div>
+
+    <div class="trainer-nav">
+
+        <div class="trainer-user">
+
+            <i data-lucide="circle-user-round"></i>
+
+            <span th:text="${trainer.firstName}">
+                Trainer
+            </span>
+
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+
+            <button type="submit" class="trainer-logout">
+
+                <i data-lucide="log-out"></i>
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="dashboard-container">
+
+    <!-- WELCOME SECTION -->
+
+    <section class="trainer-welcome">
+
+        <span class="trainer-role">
+            Trainer Workspace
+        </span>
+
+        <h1>
+            Welcome,
+            <span th:text="${trainer.fullName}">
+                Trainer
+            </span>!
+        </h1>
+
+        <p>
+            View your assigned gym classes, manage your
+            schedule and access your professional profile.
+        </p>
+
+    </section>
+
+    <!-- TRAINER STATISTICS -->
+
+    <section class="trainer-stats">
+
+        <div class="stat-card">
+
+            <i data-lucide="dumbbell"></i>
+
+            <h3>Assigned Classes</h3>
+
+            <p th:text="${totalAssignedClasses}">
+                0
+            </p>
+
+            <span>
+                Total classes assigned to you
+            </span>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i data-lucide="award"></i>
+
+            <h3>Specialisation</h3>
+
+            <p class="trainer-stat-value"
+               th:text="${trainer.specialisation}">
+                Specialisation
+            </p>
+
+            <span>
+                Your professional expertise
+            </span>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i data-lucide="shield-check"></i>
+
+            <h3>Account Status</h3>
+
+            <p class="trainer-stat-value"
+               style="color: #15803d;">
+                Active
+            </p>
+
+            <span>
+                Authorised trainer account
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- ASSIGNED CLASSES -->
+
+    <section class="trainer-section" id="my-classes">
+
+        <h2>My Assigned Classes</h2>
+
+        <p class="trainer-section-description">
+            View the gym classes and schedules assigned to you.
+        </p>
+
+        <!-- EMPTY STATE -->
+
+        <div class="trainer-empty"
+             th:if="${#lists.isEmpty(assignedClasses)}">
+
+            <i data-lucide="calendar-x"></i>
+
+            <h3>No assigned classes yet</h3>
+
+            <p>
+                Your administrator has not assigned
+                any gym classes to you.
+            </p>
+
+        </div>
+
+        <!-- CLASS TABLE -->
+
+        <div class="trainer-table"
+             th:unless="${#lists.isEmpty(assignedClasses)}">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Class Name</th>
+                    <th>Day</th>
+                    <th>Start Time</th>
+                    <th>Duration</th>
+                    <th>Capacity</th>
+                    <th>Actions</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="gymClass : ${assignedClasses}">
+
+                    <td th:text="${gymClass.className}">
+                        Yoga
+                    </td>
+
+                    <td th:text="${gymClass.dayOfWeek}">
+                        Monday
+                    </td>
+
+                    <td th:text="${gymClass.startTime}">
+                        09:00
+                    </td>
+
+                    <td th:text="${gymClass.duration + ' mins'}">
+                        60 mins
+                    </td>
+
+                    <td th:text="${gymClass.capacity}">
+                        10
+                    </td>
+
+                    <!-- VIEW PARTICIPANTS -->
+
+                    <td>
+
+                        <a class="participants-btn"
+                           th:href="@{/trainer/classes/{id}/participants(id=${gymClass.id})}">
+
+                            <i data-lucide="users"></i>
+
+                            View Participants
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- TRAINER PROFILE -->
+
+    <section class="trainer-section" id="my-profile">
+
+        <h2>My Profile</h2>
+
+        <p class="trainer-section-description">
+            Your registered professional and account information.
+        </p>
+
+        <div class="trainer-profile-grid">
+
+            <div class="trainer-profile-item">
+
+                <span>Full Name</span>
+
+                <strong th:text="${trainer.fullName}">
+                    Trainer Name
+                </strong>
+
+            </div>
+
+            <div class="trainer-profile-item">
+
+                <span>Username</span>
+
+                <strong th:text="${username}">
+                    Username
+                </strong>
+
+            </div>
+
+            <div class="trainer-profile-item">
+
+                <span>Email Address</span>
+
+                <strong th:text="${trainer.email}">
+                    Email
+                </strong>
+
+            </div>
+
+            <div class="trainer-profile-item">
+
+                <span>Phone Number</span>
+
+                <strong th:text="${trainer.phone}">
+                    Phone
+                </strong>
+
+            </div>
+
+            <div class="trainer-profile-item">
+
+                <span>Specialisation</span>
+
+                <strong th:text="${trainer.specialisation}">
+                    Specialisation
+                </strong>
+
+            </div>
+
+            <div class="trainer-profile-item">
+
+                <span>Account Role</span>
+
+                <strong>Trainer</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+</script>
+
+</body>
+</html>

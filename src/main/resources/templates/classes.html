@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>FitCore Gym - Classes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">FitCore | Admin Portal</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Overview</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/trainers}">Trainers</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Reservations</a>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <h1 class="page-title">Class Management</h1>
+
+    <!-- ERROR MESSAGE -->
+    <div th:if="${errorMessage}"
+         style="background-color: #ffe6e6;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;">
+
+        <span th:text="${errorMessage}"></span>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div th:if="${successMessage}"
+         style="background-color: #e6f7ed;
+            color: #16803c;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;">
+
+        <span th:text="${successMessage}"></span>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Gym Classes</h2>
+
+        <p>Manage gym classes, schedules and availability.</p>
+
+        <a class="btn" th:href="@{/classes/new}">
+            + Add New Class
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Available Classes</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Class Name</th>
+                    <th>Trainer</th>
+                    <th>Schedule</th>
+                    <th>Capacity</th>
+                    <th>Booked</th>
+                    <th>Available</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="gymClass : ${classes}">
+
+                    <td th:text="${gymClass.id}"></td>
+
+                    <td th:text="${gymClass.className}"></td>
+
+                    <!-- DISPLAY TRAINER FROM RELATED ENTITY -->
+                    <td th:text="${gymClass.assignedTrainer != null
+                        ? gymClass.assignedTrainer.fullName
+                        : 'Unassigned'}">
+                    </td>
+
+                    <!-- CLASS SCHEDULE -->
+                    <td>
+                        <span th:text="${gymClass.dayOfWeek}"></span>,
+                        <span th:text="${gymClass.startTime}"></span>
+                    </td>
+
+                    <td th:text="${gymClass.capacity}"></td>
+
+                    <!-- NUMBER OF BOOKINGS -->
+                    <td th:text="${bookedCounts[gymClass.id]}">
+                        0
+                    </td>
+
+                    <!-- REMAINING SPACES -->
+                    <td th:text="${availableSpaces[gymClass.id]}">
+                        0
+                    </td>
+
+                    <!-- CLASS AVAILABILITY -->
+                    <td>
+
+                        <span th:if="${availableSpaces[gymClass.id] > 0}"
+                              style="color: #16803c;
+                                     font-weight: 600;">
+                            Available
+                        </span>
+
+                        <span th:if="${availableSpaces[gymClass.id] == 0}"
+                              style="color: #b42318;
+                                     font-weight: 600;">
+                            Full
+                        </span>
+
+                    </td>
+
+                    <!-- EDIT AND DELETE ACTIONS -->
+                    <td>
+
+                        <a th:href="@{/classes/edit/{id}(id=${gymClass.id})}"
+                           class="btn btn-edit">
+                            Edit
+                        </a>
+
+                        <form th:action="@{/classes/delete/{id}(id=${gymClass.id})}"
+                              method="post"
+                              style="display: inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this class?');">
+
+                            <button type="submit"
+                                    class="btn btn-delete">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <!-- EMPTY CLASS LIST -->
+                <tr th:if="${#lists.isEmpty(classes)}">
+
+                    <td colspan="9">
+                        No gym classes registered yet.
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

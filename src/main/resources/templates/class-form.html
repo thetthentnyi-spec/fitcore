@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${gymClass.id == null
+        ? 'FitCore - Schedule Class'
+        : 'FitCore - Edit Class'}">
+        FitCore - Class Form
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav class="navbar">
+
+    <div class="logo">FitCore | Admin Portal</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Overview</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/trainers}">Trainers</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Reservations</a>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <!-- PAGE TITLE -->
+    <div class="page-title">
+
+        <h1 th:text="${gymClass.id == null
+            ? 'Schedule New Class'
+            : 'Edit Gym Class'}">
+        </h1>
+
+        <p th:text="${gymClass.id == null
+            ? 'Schedule a gym class and assign a registered trainer.'
+            : 'Update the class information and trainer assignment.'}">
+        </p>
+
+    </div>
+
+    <div class="form-card">
+
+        <form th:action="@{/classes/save}"
+              th:object="${gymClass}"
+              method="post">
+
+            <!-- CLASS ID -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- CLASS NAME -->
+            <div class="form-group">
+
+                <label for="className">Class Name</label>
+
+                <input type="text"
+                       id="className"
+                       th:field="*{className}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="e.g. Morning Yoga"
+                       required>
+
+                <div th:if="${#fields.hasErrors('className')}"
+                     th:errors="*{className}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- ASSIGN REGISTERED TRAINER -->
+            <div class="form-group">
+
+                <label for="trainerId">Assign Trainer</label>
+
+                <select id="trainerId"
+                        name="trainerId"
+                        class="form-control"
+                        th:classappend="${trainerError != null
+                            ? 'input-error' : ''}"
+                        required>
+
+                    <option value="">Select a trainer</option>
+
+                    <option th:each="trainer : ${trainers}"
+                            th:value="${trainer.id}"
+                            th:text="${trainer.fullName + ' - ' + trainer.specialisation}"
+                            th:selected="${selectedTrainerId != null
+                                and selectedTrainerId == trainer.id}">
+                    </option>
+
+                </select>
+
+                <!-- TRAINER VALIDATION ERROR -->
+                <div th:if="${trainerError != null}"
+                     th:text="${trainerError}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+                <!-- NO REGISTERED TRAINERS -->
+                <div th:if="${#lists.isEmpty(trainers)}"
+                     style="color: #dc2626; margin-top: 8px;">
+
+                    No trainers are currently registered.
+
+                    <a th:href="@{/trainers/new}">
+                        Register a trainer first.
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- DAY OF THE WEEK -->
+            <div class="form-group">
+
+                <label for="dayOfWeek">Day of the Week</label>
+
+                <select id="dayOfWeek"
+                        th:field="*{dayOfWeek}"
+                        class="form-control"
+                        th:errorclass="input-error"
+                        required>
+
+                    <option value="">Select a day</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                    <option value="Sunday">Sunday</option>
+
+                </select>
+
+                <div th:if="${#fields.hasErrors('dayOfWeek')}"
+                     th:errors="*{dayOfWeek}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- START TIME -->
+            <div class="form-group">
+
+                <label for="startTime">Start Time</label>
+
+                <input type="time"
+                       id="startTime"
+                       th:field="*{startTime}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       required>
+
+                <div th:if="${#fields.hasErrors('startTime')}"
+                     th:errors="*{startTime}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- DURATION -->
+            <div class="form-group">
+
+                <label for="duration">Duration (Minutes)</label>
+
+                <input type="number"
+                       id="duration"
+                       th:field="*{duration}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       min="1"
+                       placeholder="e.g. 60"
+                       required>
+
+                <div th:if="${#fields.hasErrors('duration')}"
+                     th:errors="*{duration}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- MAXIMUM CAPACITY -->
+            <div class="form-group">
+
+                <label for="capacity">Maximum Capacity</label>
+
+                <input type="number"
+                       id="capacity"
+                       th:field="*{capacity}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       min="1"
+                       placeholder="e.g. 20"
+                       required>
+
+                <div th:if="${#fields.hasErrors('capacity')}"
+                     th:errors="*{capacity}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- FORM BUTTONS -->
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn"
+                        th:disabled="${#lists.isEmpty(trainers)}">
+
+                    <i data-lucide="save"></i>
+
+                    <span th:text="${gymClass.id == null
+                        ? 'Schedule Class'
+                        : 'Save Changes'}">
+                    </span>
+
+                </button>
+
+                <a th:href="@{/classes}"
+                   class="btn btn-secondary">
+
+                    <i data-lucide="x"></i>
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCore Gym - New Booking</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">FitCore Gym</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Bookings</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="card form-card">
+
+        <h1 class="page-title">New Booking</h1>
+        <p>Select a member and gym class to create a booking.</p>
+
+
+        <!-- Duplicate Booking Error Message -->
+        <div th:if="${errorMessage}"
+             style="background-color: #ffe6e6;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;">
+
+            <span th:text="${errorMessage}"></span>
+
+        </div>
+
+        <form th:action="@{/bookings/save}" method="post">
+
+            <div class="form-group">
+                <label for="memberId">Select Member</label>
+
+                <select id="memberId" name="memberId" required>
+                    <option value="">Select a member</option>
+
+
+                    <option th:each="member : ${members}"
+                            th:value="${member.id}"
+                            th:text="${member.firstName + ' ' + member.lastName}">
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="gymClassId">Select Gym Class</label>
+
+                <select id="gymClassId" name="gymClassId" required>
+                    <option value="">Select a gym class</option>
+
+                    <option th:each="gymClass : ${classes}"
+                            th:value="${gymClass.id}"
+                            th:text="${gymClass.className}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    Save Booking
+                </button>
+
+                <a th:href="@{/bookings}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,990 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitCore - Class Participants</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+
+        /* CLASS INFORMATION BANNER */
+
+        .participants-banner {
+            background: linear-gradient(135deg, #171b2c, #353858);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin: 25px 0;
+        }
+
+        .participants-banner h1 {
+            color: white;
+            font-size: 32px;
+            margin: 15px 0;
+        }
+
+        .participants-banner p {
+            color: #dce0f4;
+            margin: 10px 0;
+        }
+
+        .banner-label {
+            display: inline-block;
+            background: rgba(255,255,255,0.12);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* CLASS STATISTICS */
+
+        .participants-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        /* ATTENDANCE SECTION */
+
+        .attendance-section {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(15,23,42,0.05);
+        }
+
+        .attendance-section h2 {
+            margin-top: 0;
+            color: #151b2d;
+        }
+
+        .attendance-description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* SESSION DATE SELECTION */
+
+        .session-form {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f5f7fa;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .session-date-group {
+            flex: 1;
+            max-width: 350px;
+        }
+
+        .session-date-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        .session-date-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            color: #151b2d;
+            font-size: 15px;
+        }
+
+        .session-date-input:focus {
+            outline: 2px solid #6366f1;
+            outline-offset: 2px;
+        }
+
+        .session-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #5865e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .session-button:hover {
+            background: #4653d4;
+        }
+
+        .session-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        /* SESSION VALIDATION WARNING */
+
+        .session-warning {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 18px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .session-warning svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .session-warning strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .session-warning p {
+            margin: 0;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        .session-warning small {
+            display: block;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .invalid-session-note {
+            color: #92400e;
+            background: #fffbeb;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* ATTENDANCE STATISTICS */
+
+        .attendance-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .attendance-stat {
+            border-radius: 12px;
+            padding: 22px;
+            border: 1px solid transparent;
+        }
+
+        .attendance-stat svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .attendance-stat h3 {
+            font-size: 15px;
+            margin: 12px 0;
+            color: inherit;
+        }
+
+        .attendance-stat strong {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .attendance-stat span {
+            font-size: 13px;
+        }
+
+        .present-card {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .absent-card {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        .pending-card {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        /* STATUS LABELS */
+
+        .reservation-status,
+        .attendance-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .reservation-status,
+        .status-present {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-absent {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-unavailable {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        /* ATTENDANCE ACTION BUTTONS */
+
+        .attendance-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .attendance-actions form {
+            margin: 0;
+        }
+
+        .attendance-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .attendance-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-present {
+            background: #15803d;
+        }
+
+        .btn-present:hover:not(:disabled) {
+            background: #166534;
+        }
+
+        .btn-absent {
+            background: #dc2626;
+        }
+
+        .btn-absent:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .attendance-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* SUCCESS AND ERROR MESSAGES */
+
+        .attendance-alert {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .attendance-alert-success {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+        }
+
+        .attendance-alert-error {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        /* PARTICIPANTS TABLE */
+
+        .empty-participants {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .participant-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .participant-table-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .participant-table-wrapper th,
+        .participant-table-wrapper td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .participant-table-wrapper th {
+            background: #f5f7fa;
+            color: #151b2d;
+        }
+
+        /* NAVIGATION */
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #5865e8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .trainer-account {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .trainer-account form {
+            margin: 0;
+        }
+
+        .trainer-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .trainer-logout:hover {
+            background: rgba(255,255,255,0.18);
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 800px) {
+
+            .participants-stats,
+            .attendance-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .participants-banner,
+            .attendance-section {
+                padding: 22px;
+            }
+
+            .session-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .session-date-group {
+                max-width: none;
+                width: 100%;
+            }
+
+            .session-button {
+                width: 100%;
+            }
+
+            .trainer-account {
+                flex-wrap: wrap;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- TRAINER NAVIGATION BAR -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        FitCore | Trainer Portal
+    </div>
+
+    <div class="nav-links">
+
+        <a th:href="@{/trainer/dashboard}">
+            Overview
+        </a>
+
+    </div>
+
+    <div class="trainer-account">
+
+        <i data-lucide="circle-user-round"></i>
+
+        <span th:text="${trainer.firstName}">
+            Trainer
+        </span>
+
+        <form th:action="@{/logout}" method="post">
+
+            <button type="submit" class="trainer-logout">
+
+                <i data-lucide="log-out"></i>
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="dashboard-container">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <a class="back-link"
+       th:href="@{/trainer/dashboard}">
+
+        <i data-lucide="arrow-left"></i>
+
+        Back to Dashboard
+
+    </a>
+
+    <!-- CLASS INFORMATION -->
+
+    <section class="participants-banner">
+
+        <span class="banner-label">
+            Class Participants &amp; Attendance
+        </span>
+
+        <h1 th:text="${gymClass.className}">
+            Class Name
+        </h1>
+
+        <p>
+
+            <span th:text="${gymClass.dayOfWeek}">
+                Monday
+            </span>
+
+            ·
+
+            <span th:text="${gymClass.startTime}">
+                09:00
+            </span>
+
+            ·
+
+            <span th:text="${gymClass.duration}">
+                60
+            </span>
+
+            minutes
+
+        </p>
+
+        <p>
+
+            Trainer:
+
+            <strong th:text="${trainer.fullName}">
+                Trainer Name
+            </strong>
+
+        </p>
+
+    </section>
+
+    <!-- SUCCESS MESSAGE -->
+
+    <div class="attendance-alert attendance-alert-success"
+         role="status"
+         th:if="${successMessage}">
+
+        <i data-lucide="circle-check"></i>
+
+        <span th:text="${successMessage}">
+            Attendance updated successfully!
+        </span>
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    <div class="attendance-alert attendance-alert-error"
+         role="alert"
+         th:if="${errorMessage != null and errorMessage != sessionError}">
+
+        <i data-lucide="circle-alert"></i>
+
+        <span th:text="${errorMessage}">
+            Unable to update attendance.
+        </span>
+
+    </div>
+
+    <!-- CLASS STATISTICS -->
+
+    <section class="participants-stats">
+
+        <div class="stat-card">
+
+            <i data-lucide="users"></i>
+
+            <h3>Class Capacity</h3>
+
+            <p th:text="${gymClass.capacity}">
+                0
+            </p>
+
+            <span>Maximum class participants</span>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i data-lucide="clipboard-check"></i>
+
+            <h3>Total Reservations</h3>
+
+            <p th:text="${totalParticipants}">
+                0
+            </p>
+
+            <span>Members registered for this class</span>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i data-lucide="user-round-plus"></i>
+
+            <h3>Available Spaces</h3>
+
+            <p th:text="${remainingCapacity}">
+                0
+            </p>
+
+            <span>Remaining class availability</span>
+
+        </div>
+
+    </section>
+
+    <!-- ATTENDANCE MANAGEMENT -->
+
+    <section class="attendance-section">
+
+        <h2>Attendance Management</h2>
+
+        <p class="attendance-description">
+
+            Select a class session date to record,
+            review or update member attendance.
+
+        </p>
+
+        <!-- SESSION DATE FORM -->
+
+        <form class="session-form"
+              th:action="@{/trainer/classes/{id}/participants(id=${gymClass.id})}"
+              method="get">
+
+            <div class="session-date-group">
+
+                <label for="sessionDate">
+                    Session Date
+                </label>
+
+                <input type="date"
+                       id="sessionDate"
+                       name="sessionDate"
+                       class="session-date-input"
+                       th:value="${sessionDate}"
+                       th:max="${today}"
+                       required>
+
+            </div>
+
+            <button type="submit"
+                    class="session-button">
+
+                <i data-lucide="calendar-days"></i>
+
+                Load Attendance
+
+            </button>
+
+        </form>
+
+        <p class="session-note">
+
+            Scheduled class day:
+
+            <strong th:text="${gymClass.dayOfWeek}">
+                Monday
+            </strong>
+
+            · Selected session:
+
+            <strong th:text="${sessionDate}">
+                2026-11-30
+            </strong>
+
+        </p>
+
+        <!-- INVALID SESSION WARNING -->
+
+        <div class="session-warning"
+             role="alert"
+             th:unless="${validSessionDate}">
+
+            <i data-lucide="triangle-alert"></i>
+
+            <div>
+
+                <strong>Invalid Session Date</strong>
+
+                <p th:text="${sessionError}">
+                    Please select a valid class session date.
+                </p>
+
+                <small>
+                    Attendance recording is disabled until
+                    a valid session date is selected.
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- ATTENDANCE STATISTICS -->
+        <!-- DISPLAY ONLY FOR VALID SESSIONS -->
+
+        <div class="attendance-stats"
+             th:if="${validSessionDate}">
+
+            <div class="attendance-stat present-card">
+
+                <i data-lucide="circle-check"></i>
+
+                <h3>Present</h3>
+
+                <strong th:text="${totalPresent}">
+                    0
+                </strong>
+
+                <span>Members who attended</span>
+
+            </div>
+
+            <div class="attendance-stat absent-card">
+
+                <i data-lucide="circle-x"></i>
+
+                <h3>Absent</h3>
+
+                <strong th:text="${totalAbsent}">
+                    0
+                </strong>
+
+                <span>Members who did not attend</span>
+
+            </div>
+
+            <div class="attendance-stat pending-card">
+
+                <i data-lucide="clock"></i>
+
+                <h3>Pending</h3>
+
+                <strong th:text="${totalPending}">
+                    0
+                </strong>
+
+                <span>Attendance not recorded</span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PARTICIPANTS TABLE -->
+
+    <section class="dashboard-actions">
+
+        <h2>Registered Participants</h2>
+
+        <p>
+
+            View registered members and record their
+            attendance for the selected class session.
+
+        </p>
+
+        <!-- INVALID SESSION INFORMATION -->
+
+        <div class="invalid-session-note"
+             th:unless="${validSessionDate}">
+
+            You can view registered members, but attendance
+            cannot be recorded for the selected date.
+
+        </div>
+
+        <!-- EMPTY STATE -->
+
+        <div th:if="${#lists.isEmpty(participants)}"
+             class="empty-participants">
+
+            <i data-lucide="users"></i>
+
+            <h3>No participants yet</h3>
+
+            <p>
+                No members have reserved this class.
+            </p>
+
+        </div>
+
+        <!-- PARTICIPANTS AND ATTENDANCE TABLE -->
+
+        <div class="participant-table-wrapper"
+             th:unless="${#lists.isEmpty(participants)}">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Reservation ID</th>
+                    <th>Member Name</th>
+                    <th>Email</th>
+                    <th>Reservation</th>
+                    <th>Attendance</th>
+                    <th>Actions</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="booking : ${participants}"
+                    th:with="currentStatus=${attendanceMap[booking.id].name()}">
+
+                    <td th:text="${booking.id}">
+                        1
+                    </td>
+
+                    <td th:text="${booking.member.firstName
+                            + ' ' + booking.member.lastName}">
+                        Member Name
+                    </td>
+
+                    <td th:text="${booking.member.email}">
+                        member@example.com
+                    </td>
+
+                    <!-- RESERVATION STATUS -->
+
+                    <td>
+
+                        <span class="reservation-status">
+                            Reserved
+                        </span>
+
+                    </td>
+
+                    <!-- ATTENDANCE STATUS -->
+
+                    <td>
+
+                        <span class="attendance-status status-unavailable"
+                              th:unless="${validSessionDate}">
+
+                            Not applicable
+
+                        </span>
+
+                        <th:block th:if="${validSessionDate}">
+
+                            <span class="attendance-status status-present"
+                                  th:if="${currentStatus == 'PRESENT'}">
+
+                                Present
+
+                            </span>
+
+                            <span class="attendance-status status-absent"
+                                  th:if="${currentStatus == 'ABSENT'}">
+
+                                Absent
+
+                            </span>
+
+                            <span class="attendance-status status-pending"
+                                  th:if="${currentStatus == 'PENDING'}">
+
+                                Pending
+
+                            </span>
+
+                        </th:block>
+
+                    </td>
+
+                    <!-- ATTENDANCE ACTIONS -->
+
+                    <td>
+
+                        <div class="attendance-actions">
+
+                            <!-- MARK PRESENT -->
+
+                            <form th:action="@{/trainer/classes/{id}/attendance(id=${gymClass.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="bookingId"
+                                       th:value="${booking.id}">
+
+                                <input type="hidden"
+                                       name="sessionDate"
+                                       th:value="${sessionDate}">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="PRESENT">
+
+                                <button type="submit"
+                                        class="attendance-btn btn-present"
+                                        th:disabled="${!validSessionDate or currentStatus == 'PRESENT'}">
+
+                                    <i data-lucide="check"></i>
+
+                                    Present
+
+                                </button>
+
+                            </form>
+
+                            <!-- MARK ABSENT -->
+
+                            <form th:action="@{/trainer/classes/{id}/attendance(id=${gymClass.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="bookingId"
+                                       th:value="${booking.id}">
+
+                                <input type="hidden"
+                                       name="sessionDate"
+                                       th:value="${sessionDate}">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="ABSENT">
+
+                                <button type="submit"
+                                        class="attendance-btn btn-absent"
+                                        th:disabled="${!validSessionDate or currentStatus == 'ABSENT'}">
+
+                                    <i data-lucide="x"></i>
+
+                                    Absent
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+</script>
+
+</body>
+</html>

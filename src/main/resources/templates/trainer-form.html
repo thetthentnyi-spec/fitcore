@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${trainer.id == null ? 'FitCore - Register Trainer' : 'FitCore - Edit Trainer'}">
+        FitCore - Trainer Form
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav class="navbar">
+
+    <div class="logo">FitCore | Admin Portal</div>
+
+    <div class="nav-links">
+        <a th:href="@{/}">Overview</a>
+        <a th:href="@{/members}">Members</a>
+        <a th:href="@{/trainers}">Trainers</a>
+        <a th:href="@{/classes}">Classes</a>
+        <a th:href="@{/bookings}">Reservations</a>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <!-- PAGE TITLE -->
+    <div class="page-title">
+
+        <h1 th:text="${trainer.id == null ? 'Register Trainer' : 'Edit Trainer'}">
+        </h1>
+
+        <p th:text="${trainer.id == null
+            ? 'Enter the details of a new gym instructor.'
+            : 'Update the instructor information below.'}">
+        </p>
+
+    </div>
+
+    <div class="form-card">
+
+        <form th:action="@{/trainers/save}"
+              th:object="${trainer}"
+              method="post">
+
+            <!-- TRAINER ID -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- FIRST NAME -->
+            <div class="form-group">
+
+                <label for="firstName">First Name</label>
+
+                <input type="text"
+                       id="firstName"
+                       th:field="*{firstName}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="Enter first name"
+                       maxlength="50"
+                       required>
+
+                <div th:if="${#fields.hasErrors('firstName')}"
+                     th:errors="*{firstName}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- LAST NAME -->
+            <div class="form-group">
+
+                <label for="lastName">Last Name</label>
+
+                <input type="text"
+                       id="lastName"
+                       th:field="*{lastName}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="Enter last name"
+                       maxlength="50"
+                       required>
+
+                <div th:if="${#fields.hasErrors('lastName')}"
+                     th:errors="*{lastName}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       th:field="*{email}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="Enter email address"
+                       required>
+
+                <div th:if="${#fields.hasErrors('email')}"
+                     th:errors="*{email}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- PHONE -->
+            <div class="form-group">
+
+                <label for="phone">Phone Number</label>
+
+                <input type="tel"
+                       id="phone"
+                       th:field="*{phone}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="Enter phone number"
+                       maxlength="20"
+                       required>
+
+                <div th:if="${#fields.hasErrors('phone')}"
+                     th:errors="*{phone}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- SPECIALISATION -->
+            <div class="form-group">
+
+                <label for="specialisation">Specialisation</label>
+
+                <input type="text"
+                       id="specialisation"
+                       th:field="*{specialisation}"
+                       class="form-control"
+                       th:errorclass="input-error"
+                       placeholder="e.g. Yoga, Boxing, Strength Training"
+                       maxlength="100"
+                       required>
+
+                <div th:if="${#fields.hasErrors('specialisation')}"
+                     th:errors="*{specialisation}"
+                     class="error-message"
+                     style="color: #dc2626;">
+                </div>
+
+            </div>
+
+            <!-- FORM BUTTONS -->
+            <div class="form-actions">
+
+                <button type="submit" class="btn">
+
+                    <i data-lucide="save"></i>
+
+                    <span th:text="${trainer.id == null
+                        ? 'Register Trainer'
+                        : 'Save Changes'}">
+                    </span>
+
+                </button>
+
+                <a th:href="@{/trainers}"
+                   class="btn btn-secondary">
+
+                    <i data-lucide="x"></i>
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>
