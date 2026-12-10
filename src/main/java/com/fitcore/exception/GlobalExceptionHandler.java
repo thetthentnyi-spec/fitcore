@@ -1,3 +1,4 @@
+
 package com.fitcore.exception;
 
 import org.slf4j.Logger;

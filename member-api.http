@@ -1,0 +1,83 @@
+
+@baseUrl = http://localhost:8080
+@memberId = 1
+
+### TEST 1 - Get all members
+GET {{baseUrl}}/api/members
+Accept: application/json
+
+### TEST 2 - Get member by ID
+GET {{baseUrl}}/api/members/{{memberId}}
+Accept: application/json
+
+### TEST 3 - Create member
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "firstName": "API",
+  "lastName": "Test",
+  "email": "apitest@example.com",
+  "phone": "0851234567"
+}
+
+### TEST 4 - Update test member
+PUT {{baseUrl}}/api/members/{{testMemberId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "firstName": "API",
+  "lastName": "Updated",
+  "email": "apitest@example.com",
+  "phone": "0857654321"
+}
+
+### TEST 5 - Delete test member
+DELETE {{baseUrl}}/api/members/{{testMemberId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### TEST 6 - Invalid email
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "firstName": "Invalid",
+  "lastName": "Email",
+  "email": "invalid-email",
+  "phone": "0851234567"
+}
+
+### TEST 7 - Missing required fields
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "",
+  "phone": ""
+}
+
+### TEST 8 - Member not found
+GET {{baseUrl}}/api/members/999999
+Accept: application/json
+
+### TEST 9 - Invalid ID format
+GET {{baseUrl}}/api/members/abc
+Accept: application/json
+
+### TEST 10 - Invalid phone number
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "firstName": "Invalid",
+  "lastName": "Phone",
+  "email": "invalidphone@example.com",
+  "phone": "abcdef"
+}

@@ -1,7 +1,6 @@
 
 package com.fitcore.member;
 
-import com.fitcore.booking.BookingRepository;
 import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
@@ -13,22 +12,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class MemberController {
 
-    private final MemberRepository memberRepository;
-    private final BookingRepository bookingRepository;
+    private final MemberService memberService;
 
-    public MemberController(
-            MemberRepository memberRepository,
-            BookingRepository bookingRepository) {
-
-        this.memberRepository = memberRepository;
-        this.bookingRepository = bookingRepository;
+    public MemberController(MemberService memberService) {
+        this.memberService = memberService;
     }
 
     // DISPLAY ALL MEMBERS
     @GetMapping("/members")
     public String listMembers(Model model) {
 
-        model.addAttribute("members", memberRepository.findAll());
+        model.addAttribute("members", memberService.findAll());
+
         return "members";
     }
 
@@ -37,6 +32,7 @@ public class MemberController {
     public String showMemberForm(Model model) {
 
         model.addAttribute("member", new Member());
+
         return "member-form";
     }
 
@@ -46,38 +42,20 @@ public class MemberController {
             @Valid @ModelAttribute("member") Member member,
             BindingResult bindingResult) {
 
-        // CHECK FOR DUPLICATE EMAIL
         if (member.getEmail() != null &&
                 !member.getEmail().isBlank()) {
 
             String email = member.getEmail().trim();
             member.setEmail(email);
 
-            if (member.getId() == null) {
+            if (memberService.isDuplicateEmail(
+                    email, member.getId())) {
 
-                // NEW MEMBER
-                if (memberRepository.existsByEmailIgnoreCase(email)) {
-
-                    bindingResult.rejectValue(
-                            "email",
-                            "duplicate.email",
-                            "This email address is already registered"
-                    );
-                }
-
-            } else {
-
-                // EXISTING MEMBER
-                if (memberRepository
-                        .existsByEmailIgnoreCaseAndIdNot(
-                                email, member.getId())) {
-
-                    bindingResult.rejectValue(
-                            "email",
-                            "duplicate.email",
-                            "This email address is already registered"
-                    );
-                }
+                bindingResult.rejectValue(
+                        "email",
+                        "duplicate.email",
+                        "This email address is already registered"
+                );
             }
         }
 
@@ -86,8 +64,29 @@ public class MemberController {
             return "member-form";
         }
 
-        // SAVE VALID MEMBER
-        memberRepository.save(member);
+        try {
+
+            memberService.save(member);
+
+        } catch (MemberService.MemberNotFoundException ex) {
+
+            bindingResult.reject(
+                    "member.notFound",
+                    "Member not found."
+            );
+
+            return "member-form";
+
+        } catch (IllegalArgumentException ex) {
+
+            bindingResult.rejectValue(
+                    "email",
+                    "duplicate.email",
+                    ex.getMessage()
+            );
+
+            return "member-form";
+        }
 
         return "redirect:/members";
     }
@@ -98,10 +97,14 @@ public class MemberController {
             @PathVariable Long id,
             Model model) {
 
-        Member member = memberRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Invalid member ID: " + id));
+        Member member;
+
+        try {
+            member = memberService.findById(id);
+        } catch (MemberService.MemberNotFoundException ex) {
+            throw new IllegalArgumentException(
+                    "Invalid member ID: " + id);
+        }
 
         model.addAttribute("member", member);
 
@@ -114,38 +117,29 @@ public class MemberController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        // CHECK WHETHER MEMBER EXISTS
-        if (!memberRepository.existsById(id)) {
+        try {
+
+            memberService.delete(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Member deleted successfully!"
+            );
+
+        } catch (MemberService.MemberNotFoundException ex) {
 
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     "Member not found."
             );
 
-            return "redirect:/members";
-        }
-
-        // CHECK FOR EXISTING BOOKINGS
-        long bookingCount =
-                bookingRepository.countByMember_Id(id);
-
-        if (bookingCount > 0) {
+        } catch (IllegalStateException ex) {
 
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "Cannot delete this member because they have existing bookings. Please cancel their bookings first."
+                    ex.getMessage()
             );
-
-            return "redirect:/members";
         }
-
-        // DELETE MEMBER
-        memberRepository.deleteById(id);
-
-        redirectAttributes.addFlashAttribute(
-                "successMessage",
-                "Member deleted successfully!"
-        );
 
         return "redirect:/members";
     }

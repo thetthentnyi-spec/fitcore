@@ -1,3 +1,4 @@
+
 package com.fitcore;
 
 import jakarta.servlet.DispatcherType;
@@ -10,19 +11,14 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
-        http
-                // ROLE-BASED ACCESS CONTROL
-                .authorizeHttpRequests(auth -> auth
+        http.authorizeHttpRequests(auth -> auth
 
-                        // ALLOW INTERNAL ERROR DISPATCH
                         .dispatcherTypeMatchers(
-                                DispatcherType.ERROR
-                        ).permitAll()
+                                DispatcherType.ERROR).permitAll()
 
-                        // PUBLIC RESOURCES
                         .requestMatchers(
                                 "/login",
                                 "/css/**",
@@ -31,7 +27,7 @@ public class SecurityConfig {
                                 "/favicon.ico"
                         ).permitAll()
 
-                        // ADMIN-ONLY PAGES
+                        // ADMIN WEBSITE AND REST API
                         .requestMatchers(
                                 "/",
                                 "/members",
@@ -41,60 +37,62 @@ public class SecurityConfig {
                                 "/classes",
                                 "/classes/**",
                                 "/bookings",
-                                "/bookings/**"
+                                "/bookings/**",
+                                "/api/members",
+                                "/api/members/**"
                         ).hasRole("ADMIN")
 
-                        // TRAINER-ONLY PAGES
+                        // TRAINER ACCESS
                         .requestMatchers(
                                 "/trainer",
                                 "/trainer/**"
                         ).hasRole("TRAINER")
 
-                        // DENY UNDEFINED ROUTES
                         .anyRequest().denyAll()
                 )
 
-                // CUSTOM ERROR HANDLING
-                .exceptionHandling(exception -> exception
-                        .accessDeniedHandler(
+                .exceptionHandling(exception ->
+                        exception.accessDeniedHandler(
                                 (request, response, accessDeniedException) -> {
                                     response.sendError(403);
                                 }
                         )
                 )
 
-                // CUSTOM LOGIN PAGE
                 .formLogin(form -> form
+
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .successHandler((request, response, authentication) -> {
 
-                            boolean isAdmin = authentication
-                                    .getAuthorities()
-                                    .stream()
-                                    .anyMatch(authority ->
-                                            authority.getAuthority()
-                                                    .equals("ROLE_ADMIN"));
+                        .successHandler(
+                                (request, response, authentication) -> {
 
-                            if (isAdmin) {
-                                response.sendRedirect(
-                                        request.getContextPath() + "/"
-                                );
-                            } else {
-                                response.sendRedirect(
-                                        request.getContextPath()
-                                                + "/trainer/dashboard"
-                                );
-                            }
-                        })
+                                    boolean isAdmin = authentication
+                                            .getAuthorities()
+                                            .stream()
+                                            .anyMatch(authority ->
+                                                    authority.getAuthority()
+                                                            .equals("ROLE_ADMIN"));
+
+                                    if (isAdmin) {
+                                        response.sendRedirect(
+                                                request.getContextPath() + "/");
+                                    } else {
+                                        response.sendRedirect(
+                                                request.getContextPath()
+                                                        + "/trainer/dashboard");
+                                    }
+                                }
+                        )
+
                         .failureUrl("/login?error")
                         .permitAll()
                 )
 
-                // SECURE LOGOUT
                 .logout(logout -> logout
+
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .invalidateHttpSession(true)
